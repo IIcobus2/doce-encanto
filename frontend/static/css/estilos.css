@@ -1,0 +1,104 @@
+/* Doce Encanto — identidade visual (docs/09 §4). */
+:root {
+  --cor-primaria: #6B3E26;
+  --cor-primaria-escura: #4E2C1A;
+  --cor-destaque: #B0174F;
+  --cor-fundo: #FFF8F1;
+  --cor-superficie: #FFFFFF;
+  --cor-texto: #2B1D16;
+  --cor-texto-secundario: #6B5B53;
+  --cor-borda-campo: #8C7A6E;
+  --cor-borda-decorativa: #D9C7B8;
+  --cor-sucesso: #23692A;
+  --cor-erro: #B3261E;
+  --cor-atencao: #8A5300;
+  --cor-info: #1F5FAD;
+  --cor-neutra: #5F5F5F;
+}
+
+body {
+  --bs-body-bg: var(--cor-fundo);
+  --bs-body-color: var(--cor-texto);
+  --bs-link-color-rgb: 107, 62, 38;
+  --bs-link-hover-color-rgb: 78, 44, 26;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+@media (min-width: 992px) { h1 { font-size: 2rem; } }
+
+/* Foco visível de 3 px (RNF003). */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-check-input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+.pular-conteudo { padding: 0.5rem 1rem; background: var(--cor-superficie); }
+
+.cabecalho { background: var(--cor-primaria); color: #FFFFFF; }
+.cabecalho a, .botao-menu { color: #FFFFFF; }
+/* Sobre o cacau, o anel de foco é branco para manter o contraste. */
+.cabecalho a:focus-visible, .cabecalho button:focus-visible { outline-color: #FFFFFF; }
+.marca { font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.menu a, .menu span, .botao-menu, .marca { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.botao-menu { background: none; border: 0; padding: 0; text-decoration: underline; }
+
+.rodape { background: var(--cor-superficie); border-top: 1px solid var(--cor-borda-decorativa); color: var(--cor-texto-secundario); }
+
+.cartao-formulario {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-decorativa);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(43, 29, 22, 0.08);
+}
+
+.form-control { min-height: 44px; border-color: var(--cor-borda-campo); }
+.form-check-input { border-color: var(--cor-borda-campo); }
+.form-check-input:checked { background-color: var(--cor-primaria); border-color: var(--cor-primaria); }
+.form-text, .marcador { color: var(--cor-texto-secundario); font-size: 0.875rem; }
+
+.form-control.is-invalid, .form-check-input.is-invalid { border-color: var(--cor-erro); }
+.erro-campo { color: var(--cor-erro); font-size: 0.875rem; margin-top: 0.25rem; }
+
+.btn { min-height: 44px; border-radius: 8px; }
+.btn-primary {
+  --bs-btn-bg: var(--cor-primaria);
+  --bs-btn-border-color: var(--cor-primaria);
+  --bs-btn-hover-bg: var(--cor-primaria-escura);
+  --bs-btn-hover-border-color: var(--cor-primaria-escura);
+  --bs-btn-active-bg: var(--cor-primaria-escura);
+  --bs-btn-active-border-color: var(--cor-primaria-escura);
+  --bs-btn-disabled-bg: var(--cor-primaria);
+  --bs-btn-disabled-border-color: var(--cor-primaria);
+}
+.btn-link {
+  --bs-btn-color: var(--cor-primaria);
+  --bs-btn-hover-color: var(--cor-primaria-escura);
+  --bs-btn-active-color: var(--cor-primaria-escura);
+}
+
+.mensagem, .resumo-erros {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--cor-superficie);
+  border: 1px solid currentColor;
+  border-left-width: 6px;
+  border-radius: 8px;
+}
+.mensagem-sucesso { color: var(--cor-sucesso); }
+.mensagem-erro, .resumo-erros { color: var(--cor-erro); }
+.mensagem-info { color: var(--cor-info); }
+.resumo-erros a { color: inherit; }

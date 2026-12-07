@@ -5,6 +5,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Adicionado — Desafio 2, sprint S1 (fundação e autenticação) — 2026-12-07
+- Estrutura Flask MVC com *application factory*, configuração por ambiente, extensões, Blueprints e cabeçalhos de segurança (T02).
+- Comandos `flask init-db`, `seed` e `criar-admin` (T03).
+- Cadastro, entrada, saída e acesso restrito à administração (HU05, HU06, HU07, HU21; RF005–RF007, RF020).
+- Layout base responsivo com Bootstrap 5.3.9 local, formulários acessíveis, aviso de privacidade e páginas de erro TE01–TE04 (T06, parcial).
+- Testes com PostgreSQL descartável e integração contínua no GitHub Actions (T04).
+- Preparação da implantação: `render.yaml`, `backend/.env.example` e rota `/saude` (T05; a implantação ainda não foi executada).
+
 ### Adicionado — Desafio 1 (documentação) — 2026-12-07
 - Definição do tema: **Doce Encanto — Loja Virtual de Doces Artesanais** (empresa fictícia; amplia o cenário de cupcakes do PIT I) — [ADR-008](docs/decisoes-arquiteturais/ADR-008-tema-e-base-reconstruida.md).
 - Levantamento das exigências acadêmicas e matriz de conformidade (`docs/00`).
