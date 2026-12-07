@@ -52,6 +52,11 @@ class ProdConfig(Config):
     """Produção: exige a chave secreta e cookies somente por HTTPS."""
 
     SESSION_COOKIE_SECURE = True
+    # O pooler do Supabase em modo transação não suporta prepared statements.
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        **Config.SQLALCHEMY_ENGINE_OPTIONS,
+        "connect_args": {"prepare_threshold": None},
+    }
 
     def __init__(self) -> None:
         if not os.environ.get("SECRET_KEY"):
