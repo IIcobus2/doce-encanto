@@ -5,7 +5,7 @@
 **Endereço da aplicação:** ______________________________
 
 **Orientações:**
-- O primeiro acesso pode demorar até 1 minuto (hospedagem gratuita).
+- O primeiro acesso pode demorar alguns segundos (hospedagem gratuita).
 - Use dados fictícios no cadastro.
 - O pagamento é simulado: nenhum dado bancário é pedido.
 - Quando algo não funcionar, tire uma captura de tela e anexe-a.

@@ -20,7 +20,7 @@ Aplicação web responsiva para uma doceria artesanal (empresa fictícia):
 
 ## Tecnologias
 
-Python 3.12 · Flask 3 (padrão MVC) · PostgreSQL 16 · HTML, CSS e JavaScript (Jinja2 e Bootstrap 5) · pytest · Render + Neon (gratuitos)
+Python 3.12 · Flask 3 (padrão MVC) · PostgreSQL · HTML, CSS e JavaScript (Jinja2 e Bootstrap 5) · pytest · Vercel + Supabase (gratuitos)
 
 ```text
 backend/app/models, services   → Model (entidades e regras de negócio)
@@ -57,14 +57,13 @@ pytest
 
 Os testes usam PostgreSQL real. Sem a variável `TEST_DATABASE_URL`, um servidor temporário é iniciado automaticamente (pacote `pgserver`). Os mesmos testes rodam no GitHub Actions a cada envio.
 
-## Implantação (Render + Neon, planos gratuitos)
+## Implantação (Vercel + Supabase, planos gratuitos)
 
-1. **Neon:** crie um projeto PostgreSQL e copie a *connection string*.
-2. **Banco:** na sua máquina, com `DATABASE_URL` apontando para o Neon, execute `init-db`, `seed` e `criar-admin`, como acima.
-3. **Render:** *New → Blueprint* com este repositório (usa o [`render.yaml`](render.yaml)) e informe `DATABASE_URL`.
-4. **Conferência:** abra `https://<serviço>.onrender.com/saude`; a resposta `200` indica aplicação e banco no ar.
-
-O primeiro acesso após um período sem uso pode levar até 1 minuto, porque o plano gratuito hiberna.
+- **Aplicação:** Vercel, função Python na região de São Paulo (`gru1`). O ponto de entrada é o [`main.py`](main.py) e a configuração está em [`vercel.json`](vercel.json). Cada envio à branch `main` publica uma nova versão.
+- **Banco:** PostgreSQL no Supabase, no esquema `doce_encanto`, criado a partir de `database/schema.sql`. Ele não é exposto pela API pública do Supabase; a aplicação conecta com um usuário próprio, com acesso somente a esse esquema, pelo *pooler* em modo transação.
+- **Variáveis de ambiente na Vercel:** `APP_CONFIG=production`, `SECRET_KEY`, `DATABASE_URL`, `TAXA_ENTREGA` e `ENDERECO_LOJA`. Os valores reais não são versionados.
+- **Conferência:** a rota `/saude` responde `200` quando a aplicação e o banco estão disponíveis.
+- **Atenção:** no plano gratuito, o Supabase pausa projetos sem uso por uma semana. Se a loja ficar fora do ar, reative o projeto no painel do Supabase.
 
 ## Privacidade
 
