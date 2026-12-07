@@ -1,0 +1,43 @@
+@startuml atividades-compra
+skinparam ActivityBackgroundColor #FFF7F0
+skinparam ActivityBorderColor #8A4B2A
+title Doce Encanto — Diagrama de Atividades: compra
+
+|Cliente|
+start
+:Acessar a vitrine;
+repeat
+  :Escolher um doce e a quantidade;
+  |Sistema|
+  if (Há estoque suficiente?) then (sim)
+    :Adicionar ao carrinho;
+  else (não)
+    :Informar quantidade indisponível;
+  endif
+  |Cliente|
+repeat while (Adicionar mais itens?) is (sim) not (não)
+:Abrir o carrinho e acionar "Finalizar pedido";
+|Sistema|
+if (Cliente autenticado?) then (sim)
+else (não)
+  :Pedir login ou cadastro;
+  |Cliente|
+  :Entrar ou criar conta;
+  |Sistema|
+endif
+:Exibir a tela de finalização;
+|Cliente|
+:Escolher entrega (informando o endereço) ou retirada;
+:Escolher a forma de pagamento simulada;
+:Confirmar o pedido;
+|Sistema|
+if (Estoque ainda suficiente?) then (não)
+  :Não criar o pedido e informar os itens afetados;
+  stop
+endif
+:Criar o pedido "Recebido" e baixar o estoque;
+:Exibir a confirmação com o número do pedido;
+|Cliente|
+:Acompanhar o status em "Meus pedidos";
+stop
+@enduml
