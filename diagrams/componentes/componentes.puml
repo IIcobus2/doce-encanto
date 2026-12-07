@@ -1,0 +1,72 @@
+@startuml componentes
+' Doce Encanto — Diagrama de Componentes
+' Ver docs/06-arquitetura.md
+!pragma layout smetana
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor #FFF7F0
+  BorderColor #8A4B2A
+}
+title Doce Encanto — Diagrama de Componentes
+
+package "Navegador" {
+  [Páginas HTML/CSS/JS] as UI
+}
+
+package "Aplicação Flask (monólito MVC)" {
+  package "View (frontend/)" {
+    [Templates Jinja2] as TPL
+    [Recursos estáticos\n(CSS, JS, imagens)] as STATIC
+  }
+  package "Controller (backend/app/controllers)" {
+    [vitrine] as CVit
+    [auth] as CAuth
+    [carrinho] as CCar
+    [pedidos] as CPed
+    [conta] as CConta
+    [admin] as CAdm
+    [erros] as CErr
+  }
+  package "Model (backend/app/models + services)" {
+    [CatalogoService] as SCat
+    [PedidoService] as SPed
+    [AuthService] as SAuth
+    [SimuladorPagamento] as SPag
+    [Entidades ORM\n(SQLAlchemy)] as ORM
+  }
+  [Formulários\n(Flask-WTF / CSRF)] as FORMS
+  [Flask-Login] as LOGIN
+}
+
+database "PostgreSQL" as DB
+
+interface "HTTP(S)" as HTTP
+interface "ProvedorPagamento" as IPag
+interface "SQL (psycopg)" as SQL
+
+UI --( HTTP
+HTTP - CVit
+CVit ..> SCat
+CCar ..> SCat
+CPed ..> SPed
+CAuth ..> SAuth
+CAdm ..> SCat
+CAdm ..> SPed
+CConta ..> ORM
+CPed ..> FORMS
+CAuth ..> FORMS
+CAuth ..> LOGIN
+CVit ..> TPL
+CPed ..> TPL
+CAdm ..> TPL
+CErr ..> TPL
+TPL ..> STATIC
+SPed --( IPag
+IPag - SPag
+SCat ..> ORM
+SPed ..> ORM
+SAuth ..> ORM
+SPag ..> ORM
+ORM --( SQL
+SQL - DB
+@enduml

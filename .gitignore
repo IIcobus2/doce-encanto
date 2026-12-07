@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------
+# Doce Encanto — .gitignore
+# ---------------------------------------------------------------
+
+# Material da disciplina (direitos autorais) e modelo de entrega
+# preenchido com dados pessoais (nome/RGM) — NÃO publicar (RC09).
+PITESoftwareII.pdf
+PITESoftwareI.pdf
+PIT_atividade*.docx
+~$*
+
+# Segredos e configuração local (RNF013)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Bancos locais e dados temporários
+*.sqlite3
+*.db
+pgdata/
+instance/
+
+# Ferramentas locais de diagramas
+plantuml*.jar
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log

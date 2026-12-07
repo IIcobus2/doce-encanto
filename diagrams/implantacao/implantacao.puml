@@ -1,0 +1,43 @@
+@startuml implantacao
+' Doce Encanto — Diagrama de Implantação (produção e desenvolvimento)
+' Ver docs/decisoes-arquiteturais/ADR-006-hospedagem-gratuita.md
+!pragma layout smetana
+skinparam node {
+  BackgroundColor #FFF7F0
+  BorderColor #8A4B2A
+}
+title Doce Encanto — Diagrama de Implantação
+
+node "Dispositivo do usuário\n(celular ou computador)" as DEV <<device>> {
+  node "Navegador web\n(Chrome, Edge, Firefox)" as BROWSER <<execution environment>>
+}
+
+cloud "Render (plano gratuito)" as RENDER {
+  node "Web Service\n(contêiner Linux)" as WS <<execution environment>> {
+    node "Gunicorn (WSGI)" as GUNI <<execution environment>> {
+      artifact "doce-encanto\n(aplicação Flask)" as APP
+    }
+  }
+}
+
+cloud "Neon (plano gratuito)" as NEON {
+  database "PostgreSQL 16+" as PG <<execution environment>> {
+    artifact "schema.sql" as SCHEMA
+  }
+}
+
+cloud "GitHub" as GH {
+  artifact "Repositório público\n(código + docs)" as REPO
+}
+
+node "Máquina do desenvolvedor" as LOCAL <<device>> {
+  artifact "Flask (dev) + pytest" as DEVAPP
+  database "PostgreSQL local\nou Docker" as LOCALDB
+}
+
+BROWSER --> GUNI : HTTPS (443)\nTLS gerenciado pelo Render
+APP --> PG : PostgreSQL protocol (5432)\nsslmode=require
+REPO --> WS : deploy automático\n(push na branch main)
+LOCAL --> REPO : git push
+DEVAPP --> LOCALDB : TCP 5432
+@enduml
