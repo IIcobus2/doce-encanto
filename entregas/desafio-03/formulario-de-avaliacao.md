@@ -2,7 +2,7 @@
 
 > Faça uma cópia deste formulário para cada avaliador (`avaliacao-1.md` a `avaliacao-5.md`) ou transcreva-o em um formulário on-line. Ele deve ser preenchido **pelo avaliador**, durante o teste.
 
-**Endereço da aplicação:** ______________________________
+**Endereço da aplicação:** https://doce-encanto-swart-phi.vercel.app
 
 **Orientações:**
 - O primeiro acesso pode demorar alguns segundos (hospedagem gratuita).

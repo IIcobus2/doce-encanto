@@ -51,6 +51,8 @@ Os testes automatizados rodam a cada envio ao GitHub (GitHub Actions). Comando l
 
 CT01–CT25 são automatizados com pytest. O CT26 e os testes de sistema são manuais, com capturas de tela como evidência.
 
+**Última execução (07/12/2026):** 180 testes automatizados aprovados, com 97% de cobertura do código. CT26 aprovado na aplicação hospedada, sem rolagem horizontal em 360 px e em 1366 px ([evidências](../entregas/desafio-02/evidencias/)).
+
 ## 5.3. Critérios de aprovação
 
 - Todos os testes automatizados passam (local e na CI).
