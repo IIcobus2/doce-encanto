@@ -4,6 +4,8 @@ import os
 import secrets
 from decimal import Decimal
 
+from sqlalchemy.pool import NullPool
+
 
 def normalizar_url_banco(url: str | None) -> str | None:
     """Direciona URLs `postgres://` e `postgresql://` para o driver psycopg 3."""
@@ -52,6 +54,13 @@ class ProdConfig(Config):
     """Produção: exige a chave secreta e cookies somente por HTTPS."""
 
     SESSION_COOKIE_SECURE = True
+    # Pooler do Supabase em modo transação: sem prepared statements e sem pool local
+    # (cada instância serverless abriria o próprio pool; o pooler já reutiliza conexões).
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        **Config.SQLALCHEMY_ENGINE_OPTIONS,
+        "connect_args": {"prepare_threshold": None},
+        "poolclass": NullPool,
+    }
 
     def __init__(self) -> None:
         if not os.environ.get("SECRET_KEY"):

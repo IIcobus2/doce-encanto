@@ -11,6 +11,7 @@
     {{ resumo_erros(form) }}
     <form method="post" novalidate>
       {{ form.csrf_token }}
+      {{ form.estoque_original() }}
       {{ campo(form.nome, maxlength=80) }}
       {{ campo(form.categoria_id) }}
       {{ campo(form.descricao, opcional=true, rows=3, maxlength=500) }}

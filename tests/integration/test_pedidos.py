@@ -197,3 +197,24 @@ def test_meus_pedidos_exige_login(cliente):
     """CT17 — visitante é levado ao login."""
     assert cliente.get("/pedidos").status_code == 302
     assert cliente.get("/pedidos/1").status_code == 302
+
+
+def test_produto_excluido_durante_a_finalizacao(
+    cliente, enviar, autenticar, consultar, executar, criar_produto
+):
+    """CT16 — produto retirado após a exibição da finalização: nenhum pedido parcial (RN06)."""
+    mantido = criar_produto(nome="Brigadeiro tradicional")
+    retirado = criar_produto(nome="Beijinho de coco")
+    enviar(f"/carrinho/adicionar/{mantido}", {"quantidade": "2"})
+    enviar(f"/carrinho/adicionar/{retirado}", {"quantidade": "3"})
+    autenticar()
+    assert cliente.get("/pedidos/finalizar").status_code == 200
+
+    executar("DELETE FROM produto WHERE id = :id", id=retirado)
+    resposta = enviar("/pedidos/finalizar", ENTREGA)
+
+    assert resposta.status_code == 303
+    assert resposta.location == "/carrinho"
+    assert consultar("SELECT count(*) FROM pedido") == 0
+    assert consultar("SELECT estoque FROM produto WHERE id = :id", id=mantido) == 10
+    assert "Alguns itens não têm estoque suficiente" in cliente.get("/carrinho").text

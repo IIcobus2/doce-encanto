@@ -200,3 +200,42 @@ def test_pedido_entregue_e_final(enviar, admin, pedido, consultar, status):
 def test_status_de_pedido_inexistente(enviar, admin):
     """CT22 — pedido inexistente resulta em 404."""
     assert enviar("/admin/pedidos/999999/status", {"status": "PRONTO"}).status_code == 404
+
+
+def test_edicao_com_estoque_desatualizado(
+    cliente, enviar, admin, consultar, executar, criar_produto
+):
+    """CT19 — formulário aberto antes de uma venda não sobrescreve o estoque."""
+    numero = criar_produto()
+    pagina = cliente.get(f"/admin/produtos/{numero}").text
+    assert 'name="estoque_original" type="hidden" value="10"' in pagina
+    categoria = consultar("SELECT categoria_id FROM produto")
+    dados = {**PRODUTO, "categoria_id": str(categoria), "estoque": "10", "estoque_original": "10"}
+
+    executar("UPDATE produto SET estoque = 9")  # venda ocorrida durante a edição
+    resposta = enviar(f"/admin/produtos/{numero}", dados, follow_redirects=True)
+    assert "O estoque deste produto mudou enquanto o formulário estava aberto (atual: 9)" in (
+        resposta.text
+    )
+    assert consultar("SELECT estoque FROM produto") == 9
+    assert consultar("SELECT descricao FROM produto") is None
+
+    dados["estoque_original"] = "9"
+    dados["estoque"] = "9"
+    assert enviar(f"/admin/produtos/{numero}", dados).status_code == 303
+    assert consultar("SELECT descricao FROM produto") == "Coco e cravo."
+
+
+def test_cancelamento_que_ultrapassaria_o_estoque_maximo(
+    enviar, admin, pedido, consultar, executar
+):
+    """CT22 — sem devolução parcial: o cancelamento é recusado e nada muda (RN06)."""
+    executar("UPDATE produto SET estoque = 9998")
+    html = mudar(enviar, pedido, "CANCELADO")
+    assert "passaria de 9999 unidades" in html
+    assert consultar("SELECT status FROM pedido") == "RECEBIDO"
+    assert consultar("SELECT estoque FROM produto") == 9998
+
+    executar("UPDATE produto SET estoque = 9996")
+    assert "Status do pedido atualizado para Cancelado." in mudar(enviar, pedido, "CANCELADO")
+    assert consultar("SELECT estoque FROM produto") == 9999

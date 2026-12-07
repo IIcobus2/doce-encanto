@@ -90,7 +90,7 @@ Pequenas docerias costumam vender por mensagens: o cliente pergunta o que há di
 | Front-end | HTML, CSS e JavaScript (Jinja2 e Bootstrap 5) |
 | Banco de dados | PostgreSQL 16 |
 | Testes | pytest |
-| Hospedagem | Render (aplicação) e Neon (banco), planos gratuitos |
+| Hospedagem | Vercel (aplicação) e Supabase (banco PostgreSQL), planos gratuitos |
 | Modo de codificação | Tradicional |
 
 **Organização MVC:**

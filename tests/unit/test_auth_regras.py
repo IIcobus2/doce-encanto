@@ -68,3 +68,19 @@ def test_senha_armazenada_como_hash():
 def test_url_do_banco_usa_psycopg(prefixo):
     """RNF07 — a URL fornecida pelo provedor é direcionada ao driver psycopg 3."""
     assert normalizar_url_banco(prefixo + "u@h/db") == "postgresql+psycopg://u@h/db"
+
+
+def test_configuracao_de_producao(monkeypatch):
+    """RNF03 — produção exige SECRET_KEY, cookie seguro e conexão sem pool local."""
+    from sqlalchemy.pool import NullPool
+
+    from app.config import ProdConfig
+
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    with pytest.raises(RuntimeError):
+        ProdConfig()
+    monkeypatch.setenv("SECRET_KEY", "chave-de-teste")
+    config = ProdConfig()
+    assert config.SESSION_COOKIE_SECURE is True
+    assert config.SQLALCHEMY_ENGINE_OPTIONS["poolclass"] is NullPool
+    assert config.SQLALCHEMY_ENGINE_OPTIONS["connect_args"] == {"prepare_threshold": None}

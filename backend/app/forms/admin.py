@@ -6,6 +6,7 @@ from flask_wtf import FlaskForm
 from wtforms import (
     BooleanField,
     DecimalField,
+    HiddenField,
     IntegerField,
     SelectField,
     StringField,
@@ -50,6 +51,9 @@ class CategoriaForm(FlaskForm):
 class ProdutoForm(FlaskForm):
     class Meta:
         locales = ["pt_BR", "pt"]
+
+    # Estoque exibido ao abrir o formulário; detecta vendas ocorridas durante a edição.
+    estoque_original = HiddenField()
 
     nome = StringField(
         "Nome",

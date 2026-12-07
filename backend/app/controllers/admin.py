@@ -104,9 +104,15 @@ def _formulario_produto(produto: Produto | None):
             "imagem_url": form.imagem_url.data or None,
             "ativo": form.ativo.data,
         }
-        catalogo_service.salvar_produto(dados, produto)
+        try:
+            catalogo_service.salvar_produto(dados, produto, form.estoque_original.data)
+        except RegraNegocioError as erro:
+            flash(str(erro), "erro")
+            return redirect(url_for("admin.editar_produto", registro_id=produto.id), code=303)
         flash("Produto salvo.", "sucesso")
         return redirect(url_for("admin.produtos"), code=303)
+    if request.method == "GET" and produto is not None:
+        form.estoque_original.data = str(produto.estoque)
     status = 422 if request.method == "POST" else 200
     return render_template("admin/produto.html", form=form, produto=produto), status
 
