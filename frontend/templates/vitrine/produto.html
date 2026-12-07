@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "componentes/loja.html" import foto %}
+{% block titulo %}{{ produto.nome }}{% endblock %}
+{% block conteudo %}
+  <p><a href="{{ url_for('vitrine.inicio') }}">Voltar à vitrine</a></p>
+  <div class="row g-4">
+    <div class="col-md-6">{{ foto(produto) }}</div>
+    <div class="col-md-6">
+      <h1>{{ produto.nome }}</h1>
+      <p>{{ produto.categoria.nome }}</p>
+      {% if produto.descricao %}<p>{{ produto.descricao }}</p>{% endif %}
+      <p class="preco mb-3">{{ produto.preco|moeda }}</p>
+      {% if maximo %}
+        <form method="post" action="{{ url_for('carrinho.adicionar', produto_id=produto.id) }}" class="linha-acoes">
+          {{ form.csrf_token }}
+          <div>
+            <label class="form-label" for="quantidade">Quantidade (máximo {{ maximo }})</label>
+            <input class="form-control campo-quantidade" type="number" id="quantidade" name="quantidade"
+                   value="1" min="1" max="{{ maximo }}" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Adicionar ao carrinho</button>
+        </form>
+      {% else %}
+        <p><span class="selo selo-neutro">Esgotado</span> Este produto está esgotado.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

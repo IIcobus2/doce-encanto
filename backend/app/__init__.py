@@ -8,6 +8,7 @@ from flask import Flask, Response
 
 from app.config import CONFIGURACOES
 from app.extensions import csrf, db, login_manager
+from app.formatacao import data_hora, moeda
 
 PASTA_VIEW = Path(__file__).resolve().parents[2] / "frontend"
 
@@ -15,9 +16,9 @@ CABECALHOS_SEGURANCA = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    # "data:" em img-src é necessário para os ícones embutidos no CSS do Bootstrap.
+    # img-src: "data:" para os ícones do CSS do Bootstrap e "https:" para fotos de produtos.
     "Content-Security-Policy": (
-        "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+        "default-src 'self'; img-src 'self' data: https:; object-src 'none'; "
         "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     ),
 }
@@ -25,7 +26,7 @@ CABECALHOS_SEGURANCA = {
 
 class _Aplicacao(Flask):
     def log_exception(self, exc_info) -> None:
-        """Substituído pelo handler 500, que registra o erro sem dados pessoais (RNF011)."""
+        """Substituído pelo handler 500, que registra o erro sem dados pessoais."""
 
 
 def create_app(nome_config: str | None = None) -> Flask:
@@ -48,11 +49,19 @@ def create_app(nome_config: str | None = None) -> Flask:
     csrf.init_app(app)
 
     from app.cli import registrar_comandos
-    from app.controllers import admin, auth, erros, vitrine
+    from app.controllers import admin, auth, carrinho, erros, pedidos, vitrine
+    from app.services import carrinho as carrinho_service
 
-    for modulo in (vitrine, auth, admin, erros):
+    for modulo in (vitrine, carrinho, pedidos, auth, admin, erros):
         app.register_blueprint(modulo.bp)
     registrar_comandos(app)
+
+    app.add_template_filter(moeda)
+    app.add_template_filter(data_hora)
+
+    @app.context_processor
+    def dados_do_cabecalho() -> dict:
+        return {"unidades_no_carrinho": carrinho_service.total_unidades()}
 
     @app.after_request
     def aplicar_cabecalhos_seguranca(resposta: Response) -> Response:

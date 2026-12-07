@@ -1,4 +1,4 @@
-/* Doce Encanto — identidade visual (docs/09 §4). */
+/* Doce Encanto — identidade visual (docs/03-interface.md). */
 :root {
   --cor-primaria: #6B3E26;
   --cor-primaria-escura: #4E2C1A;
@@ -31,7 +31,7 @@ h2 { font-size: 1.5rem; }
 h3 { font-size: 1.25rem; }
 @media (min-width: 992px) { h1 { font-size: 2rem; } }
 
-/* Foco visível de 3 px (RNF003). */
+/* Foco visível de 3 px (RNF02). */
 a:focus-visible,
 button:focus-visible,
 .btn:focus-visible,
@@ -102,3 +102,60 @@ button:focus-visible,
 .mensagem-erro, .resumo-erros { color: var(--cor-erro); }
 .mensagem-info { color: var(--cor-info); }
 .resumo-erros a { color: inherit; }
+
+/* Vitrine e produto */
+.filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.filtros .btn, a.btn { display: inline-flex; align-items: center; justify-content: center; }
+.btn-outline-primary {
+  --bs-btn-color: var(--cor-primaria);
+  --bs-btn-border-color: var(--cor-primaria);
+  --bs-btn-hover-bg: var(--cor-primaria);
+  --bs-btn-hover-border-color: var(--cor-primaria);
+  --bs-btn-active-bg: var(--cor-primaria);
+  --bs-btn-active-border-color: var(--cor-primaria);
+}
+/* Duas colunas no celular (wireframe T01); colunas de 14rem a partir de 768 px. */
+.grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 768px) {
+  .grade { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+}
+@media (max-width: 575.98px) {
+  .grade .cartao { padding: 0.75rem; }
+  .grade .cartao h2 { font-size: 1rem; }
+}
+.cartao { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; background: var(--cor-superficie); border: 1px solid var(--cor-borda-decorativa); border-radius: 8px; }
+.cartao h2 { font-size: 1.125rem; margin: 0; }
+.foto { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.preco { font-size: 1.25rem; font-weight: 700; color: var(--cor-destaque); margin: 0; }
+.campo-quantidade { width: 6rem; }
+
+/* Carrinho, resumo e formulários de ação */
+.linha-acoes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
+.resumo { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; margin-bottom: 1rem; }
+.resumo dt { font-weight: 400; }
+.resumo dd { margin: 0; text-align: right; white-space: nowrap; }
+.resumo .total { font-weight: 700; }
+fieldset legend { font-size: 1rem; font-weight: 600; }
+.form-select { min-height: 44px; border-color: var(--cor-borda-campo); }
+.form-select.is-invalid { border-color: var(--cor-erro); }
+.form-select:focus-visible { outline: 3px solid var(--cor-destaque); outline-offset: 2px; }
+.btn-outline-danger { --bs-btn-color: var(--cor-erro); --bs-btn-border-color: var(--cor-erro); --bs-btn-hover-bg: var(--cor-erro); --bs-btn-hover-border-color: var(--cor-erro); }
+
+/* Selos: cada status tem sempre o mesmo nome e a mesma cor. */
+.selo { display: inline-block; padding: 0.125rem 0.5rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.selo-recebido { color: var(--cor-info); }
+.selo-em_preparo { color: var(--cor-atencao); }
+.selo-pronto { color: var(--cor-destaque); }
+.selo-entregue { color: var(--cor-sucesso); }
+.selo-cancelado { color: var(--cor-erro); }
+.selo-neutro { color: var(--cor-neutra); }
+
+/* Tabelas viram blocos em telas estreitas, sem rolagem horizontal. */
+.tabela-empilhada { background: var(--cor-superficie); }
+@media (max-width: 767.98px) {
+  .tabela-empilhada thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tabela-empilhada, .tabela-empilhada tbody, .tabela-empilhada tr, .tabela-empilhada td { display: block; width: 100%; }
+  .tabela-empilhada tr { border: 1px solid var(--cor-borda-decorativa); border-radius: 8px; margin-bottom: 0.75rem; }
+  .tabela-empilhada td { display: flex; justify-content: space-between; gap: 1rem; border: 0; }
+  .tabela-empilhada td[data-rotulo]::before { content: attr(data-rotulo); flex: none; font-weight: 600; }
+}

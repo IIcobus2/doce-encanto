@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+  <h1>Produtos</h1>
+  <p><a class="btn btn-primary" href="{{ url_for('admin.novo_produto') }}">Novo produto</a></p>
+  {% if produtos %}
+    <table class="table tabela-empilhada align-middle">
+      <thead>
+        <tr><th scope="col">Nome</th><th scope="col">Categoria</th><th scope="col">Preço</th><th scope="col">Estoque</th><th scope="col">Situação</th><th scope="col">Ações</th></tr>
+      </thead>
+      <tbody>
+        {% for produto in produtos %}
+          <tr>
+            <td data-rotulo="Nome">{{ produto.nome }}</td>
+            <td data-rotulo="Categoria">{{ produto.categoria.nome }}</td>
+            <td data-rotulo="Preço">{{ produto.preco|moeda }}</td>
+            <td data-rotulo="Estoque">{{ produto.estoque }}</td>
+            <td data-rotulo="Situação">{{ 'Ativo' if produto.ativo else 'Inativo' }}</td>
+            <td>
+              <div class="linha-acoes">
+                <a class="btn btn-outline-primary" href="{{ url_for('admin.editar_produto', registro_id=produto.id) }}">Editar<span class="visually-hidden"> {{ produto.nome }}</span></a>
+                <form method="post" action="{{ url_for('admin.situacao_produto', registro_id=produto.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="ativo" value="{{ '0' if produto.ativo else '1' }}">
+                  <button type="submit" class="btn btn-outline-primary">{{ 'Desativar' if produto.ativo else 'Ativar' }}<span class="visually-hidden"> {{ produto.nome }}</span></button>
+                </form>
+                <form method="post" action="{{ url_for('admin.excluir_produto', registro_id=produto.id) }}"
+                      data-confirmar="Excluir o produto {{ produto.nome }}? Esta ação não pode ser desfeita.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-danger">Excluir<span class="visually-hidden"> {{ produto.nome }}</span></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Nenhum produto cadastrado.</p>
+  {% endif %}
+{% endblock %}

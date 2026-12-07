@@ -19,9 +19,16 @@
         <ul class="menu">
           <li><a href="{{ url_for('vitrine.inicio') }}">Início</a></li>
           {% block menu %}
+            {% if not (current_user.is_authenticated and current_user.eh_admin()) %}
+              <li><a href="{{ url_for('carrinho.ver') }}">Carrinho ({{ unidades_no_carrinho }})</a></li>
+            {% endif %}
             {% if current_user.is_authenticated %}
               {% if current_user.eh_admin() %}
-                <li><a href="{{ url_for('admin.painel') }}">Admin</a></li>
+                <li><a href="{{ url_for('admin.painel') }}">Pedidos</a></li>
+                <li><a href="{{ url_for('admin.produtos') }}">Produtos</a></li>
+                <li><a href="{{ url_for('admin.categorias') }}">Categorias</a></li>
+              {% else %}
+                <li><a href="{{ url_for('pedidos.lista') }}">Meus pedidos</a></li>
               {% endif %}
               <li><span>Olá, {{ current_user.nome }}</span></li>
               <li>

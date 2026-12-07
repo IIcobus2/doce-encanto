@@ -1,4 +1,4 @@
-{# Componentes de formulário acessíveis (docs/09 §10). #}
+{# Componentes de formulário acessíveis (RNF02). #}
 
 {% macro resumo_erros(form, erro_geral=none) %}
   {% if form.errors or erro_geral %}
@@ -43,7 +43,8 @@
           <span aria-hidden="true">*</span> <span class="marcador">(obrigatório)</span>
         {% endif %}
       </label>
-      {{ field(class_='form-control' ~ (' is-invalid' if field.errors else ''), **dict(atributos, **kwargs)) }}
+      {% set classe = 'form-select' if field.type == 'SelectField' else 'form-control' %}
+      {{ field(class_=classe ~ (' is-invalid' if field.errors else ''), **dict(atributos, **kwargs)) }}
     {% endif %}
     {% if ajuda %}<div class="form-text" id="{{ field.id }}-ajuda">{{ ajuda }}</div>{% endif %}
     {% if field.errors %}

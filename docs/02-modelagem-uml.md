@@ -40,7 +40,7 @@ O Cliente é uma especialização do Visitante: faz tudo o que o Visitante faz, 
 9. O sistema esvazia o carrinho e exibe o número do pedido.
 
 **Fluxos alternativos**
-- **A1 — Cliente não autenticado:** o sistema leva à tela de login, mantendo o carrinho. Após entrar, o fluxo volta ao passo 3.
+- **A1 — Cliente não autenticado:** o sistema leva à tela de login, mantendo o carrinho. Após entrar (ou criar a conta), o fluxo volta ao passo 3.
 - **A2 — Estoque insuficiente:** nada é gravado; o sistema informa quais itens precisam ser ajustados e volta ao carrinho.
 - **A3 — Dados inválidos** (endereço ausente na entrega, forma de pagamento não escolhida): o sistema mostra a mensagem junto ao campo e mantém os dados digitados.
 

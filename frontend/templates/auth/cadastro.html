@@ -6,6 +6,7 @@
     <h1>Criar conta</h1>
     {{ resumo_erros(form) }}
     <form method="post" action="{{ url_for('auth.cadastro') }}">
+      {% if destino %}<input type="hidden" name="next" value="{{ destino }}">{% endif %}
       {{ form.csrf_token }}
       {{ campo(form.nome, autocomplete='name') }}
       {{ campo(form.email, autocomplete='email') }}

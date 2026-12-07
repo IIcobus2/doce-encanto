@@ -158,11 +158,18 @@ Esboços de baixa fidelidade, pensados primeiro para o celular. As telas impleme
 | Login inválido | "E-mail ou senha inválidos." |
 | Saída | "Você saiu da sua conta." |
 | Endereço ausente na entrega | "Informe o endereço de entrega." |
+| Endereço muito curto | "O endereço deve ter pelo menos 10 caracteres." |
 | Estoque insuficiente ao confirmar | "Alguns itens não têm estoque suficiente: {itens}. Ajuste seu carrinho." |
 | Pedido criado | "Pedido nº {n} recebido!" |
 | Status alterado (admin) | "Status do pedido atualizado para {status}." |
 | Mudança de status inválida | "Não é possível mudar o pedido para este status." |
 | Excluir produto já vendido | "Este produto já foi vendido; desative-o em vez de excluir." |
+| Produto/categoria salvos (admin) | "Produto salvo." / "Categoria salva." |
+| Ativar/desativar (admin) | "Produto ativado." / "Produto desativado." (idem para categoria) |
+| Produto excluído (admin) | "Produto excluído." |
+| Categoria repetida (admin) | "Já existe uma categoria com este nome." |
+| Preço inválido (admin) | "Informe um preço entre R$ 0,01 e R$ 9.999,99." |
+| Estoque inválido (admin) | "Informe um estoque entre 0 e 9999." |
 | Página inexistente (404) | "Página não encontrada." |
 | Acesso negado (403) | "Acesso negado. Esta área é restrita." |
 | Erro interno (500) | "Algo deu errado. Tente novamente em instantes." |

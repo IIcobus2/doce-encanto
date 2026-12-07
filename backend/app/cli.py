@@ -46,7 +46,7 @@ def seed() -> None:
 @click.command("criar-admin")
 @with_appcontext
 def criar_admin() -> None:
-    """Cria uma conta com perfil ADMIN (RN018)."""
+    """Cria uma conta com perfil ADMIN (RN10)."""
     nome = click.prompt("Nome")
     email = click.prompt("E-mail")
     senha = click.prompt("Senha", hide_input=True, confirmation_prompt="Confirme a senha")

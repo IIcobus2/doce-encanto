@@ -1,4 +1,4 @@
-"""Páginas de erro amigáveis (TE01 a TE04), sem detalhes técnicos."""
+"""Páginas de erro amigáveis (403, 404, 500 e sessão expirada), sem detalhes técnicos."""
 
 import secrets
 import traceback
@@ -36,7 +36,7 @@ def sessao_expirada(_erro):
 def erro_inesperado(erro):
     codigo = secrets.token_hex(4).upper()
     original = getattr(erro, "original_exception", None) or erro
-    # Somente tipo e pilha: a mensagem da exceção pode conter dados pessoais (RNF011).
+    # Somente tipo e pilha: a mensagem da exceção pode conter dados pessoais.
     current_app.logger.error(
         "Erro inesperado codigo=%s metodo=%s rota=%s tipo=%s\n%s",
         codigo,

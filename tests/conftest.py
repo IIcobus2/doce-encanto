@@ -9,6 +9,7 @@ import os
 import re
 import uuid
 from contextlib import contextmanager
+from decimal import Decimal
 from pathlib import Path
 
 import psycopg
@@ -19,6 +20,8 @@ from sqlalchemy.engine import make_url
 from app import create_app
 from app.config import normalizar_url_banco
 from app.extensions import db
+from app.models.categoria import Categoria
+from app.models.produto import Produto
 from app.services import auth_service
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -77,7 +80,7 @@ def app(banco, monkeypatch):
     aplicacao = create_app("testing")
     yield aplicacao
     with aplicacao.app_context():
-        db.session.execute(db.text("TRUNCATE usuario RESTART IDENTITY CASCADE"))
+        db.session.execute(db.text("TRUNCATE usuario, categoria RESTART IDENTITY CASCADE"))
         db.session.commit()
         db.engine.dispose()
 
@@ -118,5 +121,69 @@ def criar_usuario(app):
             usuario = funcao(nome, email, SENHA)
             usuario.ativo = ativo
             db.session.commit()
+            return usuario.id
 
     return _criar
+
+
+@pytest.fixture
+def autenticar(enviar, criar_usuario):
+    """Cria a conta, entra com ela e devolve o identificador."""
+
+    def _autenticar(email="cliente@exemplo.com", admin=False) -> int:
+        usuario_id = criar_usuario(email=email, admin=admin)
+        assert enviar("/entrar", {"email": email, "senha": SENHA}).status_code == 303
+        return usuario_id
+
+    return _autenticar
+
+
+@pytest.fixture
+def criar_produto(app):
+    """Cria um produto fictício (e a categoria, se ainda não existir)."""
+
+    def _criar(
+        nome="Brigadeiro tradicional",
+        preco="4.50",
+        estoque=10,
+        categoria="Brigadeiros",
+        ativo=True,
+        categoria_ativa=True,
+    ) -> int:
+        with app.app_context():
+            existente = db.session.scalar(db.select(Categoria).where(Categoria.nome == categoria))
+            produto = Produto(
+                categoria=existente or Categoria(nome=categoria, ativa=categoria_ativa),
+                nome=nome,
+                preco=Decimal(preco),
+                estoque=estoque,
+                ativo=ativo,
+            )
+            db.session.add(produto)
+            db.session.commit()
+            return produto.id
+
+    return _criar
+
+
+@pytest.fixture
+def consultar(app):
+    """Valor único lido diretamente do banco."""
+
+    def _consultar(sql: str, **parametros):
+        with app.app_context():
+            return db.session.scalar(db.text(sql), parametros)
+
+    return _consultar
+
+
+@pytest.fixture
+def executar(app):
+    """Alteração feita diretamente no banco."""
+
+    def _executar(sql: str, **parametros) -> None:
+        with app.app_context():
+            db.session.execute(db.text(sql), parametros)
+            db.session.commit()
+
+    return _executar

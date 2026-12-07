@@ -13,7 +13,7 @@ from app.models.usuario import Usuario
 
 
 def test_validacao_do_schema(criar_banco):
-    """CT060 — validacao_schema.sql termina com "VALIDAÇÃO CONCLUÍDA"."""
+    """CT25 — validacao_schema.sql termina com "VALIDAÇÃO CONCLUÍDA"."""
     avisos: list[str] = []
     with criar_banco() as (conninfo, _url):
         with psycopg.connect(conninfo, autocommit=True) as conexao:
@@ -28,7 +28,7 @@ def test_validacao_do_schema(criar_banco):
 
 
 def test_comandos_cli(criar_banco, monkeypatch):
-    """CT009 — init-db, seed e criar-admin em um banco vazio (T03, RN013, RN014, RN018)."""
+    """CT25 — init-db, seed e criar-admin em um banco vazio (RN09, RN10)."""
     with criar_banco() as (_conninfo, url):
         monkeypatch.setenv(
             "TEST_DATABASE_URL", normalizar_url_banco(url.render_as_string(hide_password=False))

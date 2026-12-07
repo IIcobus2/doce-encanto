@@ -1,4 +1,4 @@
-"""Configuração por ambiente, lida das variáveis de ambiente (RNF013)."""
+"""Configuração por ambiente, lida das variáveis de ambiente."""
 
 import os
 import secrets
@@ -33,10 +33,7 @@ class Config:
     def __init__(self) -> None:
         self.SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
         self.SQLALCHEMY_DATABASE_URI = normalizar_url_banco(os.environ.get(self.VARIAVEL_BANCO))
-        self.VALOR_MINIMO_PEDIDO = Decimal(_variavel("VALOR_MINIMO_PEDIDO", "20.00"))
         self.TAXA_ENTREGA = Decimal(_variavel("TAXA_ENTREGA", "8.00"))
-        self.CIDADE_ENTREGA = _variavel("CIDADE_ENTREGA", "Cidade Exemplo")
-        self.UF_ENTREGA = _variavel("UF_ENTREGA", "SP")
         self.ENDERECO_LOJA = _variavel("ENDERECO_LOJA", "Rua Fictícia, 100")
 
 

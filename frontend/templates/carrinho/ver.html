@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Seu carrinho{% endblock %}
+{% block conteudo %}
+  <h1>Seu carrinho</h1>
+  {% if itens %}
+    <ul class="list-unstyled">
+      {% for item in itens %}
+        <li class="cartao mb-3">
+          <h2><a href="{{ url_for('vitrine.produto', produto_id=item.produto.id) }}">{{ item.produto.nome }}</a></h2>
+          <p class="mb-0">{{ item.produto.preco|moeda }} × {{ item.quantidade }} = <strong class="text-nowrap">{{ item.subtotal()|moeda }}</strong></p>
+          {% if item.aviso %}<p class="erro-campo mb-0">{{ item.aviso }}</p>{% endif %}
+          <div class="linha-acoes">
+            {% if item.maximo %}
+              <form method="post" action="{{ url_for('carrinho.atualizar', produto_id=item.produto.id) }}" class="linha-acoes">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div>
+                  <label class="form-label" for="quantidade-{{ item.produto.id }}">Quantidade<span class="visually-hidden"> de {{ item.produto.nome }}</span></label>
+                  <input class="form-control campo-quantidade" type="number" id="quantidade-{{ item.produto.id }}"
+                         name="quantidade" value="{{ item.quantidade }}" min="1" max="{{ item.maximo }}" required>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Atualizar</button>
+              </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('carrinho.remover', produto_id=item.produto.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-danger">Remover<span class="visually-hidden"> {{ item.produto.nome }}</span></button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    <dl class="resumo">
+      <dt class="total">Subtotal</dt><dd class="total">{{ subtotal|moeda }}</dd>
+    </dl>
+    <div class="linha-acoes">
+      <a class="btn btn-primary" href="{{ url_for('pedidos.finalizar') }}">Finalizar pedido</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('vitrine.inicio') }}">Continuar comprando</a>
+    </div>
+  {% else %}
+    <p>Seu carrinho está vazio.</p>
+    <a class="btn btn-primary" href="{{ url_for('vitrine.inicio') }}">Continuar comprando</a>
+  {% endif %}
+{% endblock %}

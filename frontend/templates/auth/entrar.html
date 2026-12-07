@@ -12,6 +12,6 @@
       {{ campo(form.senha, autocomplete='current-password') }}
       <button type="submit" class="btn btn-primary w-100">Entrar</button>
     </form>
-    <p class="mt-3 mb-0">Não tem conta? <a href="{{ url_for('auth.cadastro') }}">Criar conta</a></p>
+    <p class="mt-3 mb-0">Não tem conta? <a href="{{ url_for('auth.cadastro', next=destino) if destino else url_for('auth.cadastro') }}">Criar conta</a></p>
   </div>
 {% endblock %}
