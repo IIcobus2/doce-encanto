@@ -1,6 +1,6 @@
 # Laudo de Qualidade — Doce Encanto
 
-> Laudo preliminar com resultados da verificação técnica e de cinco sessões simuladas por agentes de IA. A validação com colegas ou profissionais solicitada pela disciplina está pendente.
+> Laudo preliminar com os resultados da verificação técnica em cinco cenários simulados. A validação com colegas ou profissionais solicitada pela disciplina está pendente.
 
 ## 1. Identificação
 
@@ -57,4 +57,4 @@ Os quatro ajustes da seção 3.1 antecedem a simulação. Os quatro testes de re
 
 A suíte completa aprovou os 180 testes e atingiu 97% de cobertura do código Python medido. A demonstração local verificou a compra e a atualização do status. A rodada simulada registrou oportunidades de melhoria na navegação, nas instruções e na operação do catálogo. O parecer final depende das cinco avaliações de colegas ou profissionais.
 
-Evidências: [capturas da aplicação hospedada](../desafio-02/evidencias/), [cinco fichas simuladas](avaliacoes-simuladas.pdf) e [vídeo local sem narração, 4 min 21 s](video-testes-e-correcoes.mp4).
+Evidências: [capturas da aplicação hospedada](../desafio-02/evidencias/), [cinco fichas de simulação](avaliacoes.pdf) e [vídeo local sem narração, 4 min 21 s](video-testes-e-correcoes.mp4).

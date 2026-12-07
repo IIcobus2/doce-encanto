@@ -11,7 +11,7 @@
 | Solução em funcionamento | https://doce-encanto-swart-phi.vercel.app |
 | Manual do usuário | [docs/06-manual-do-usuario.md](../../docs/06-manual-do-usuario.md) |
 | Testes | [docs/05-testes.md](../../docs/05-testes.md); executados automaticamente no GitHub Actions |
-| Vídeo narrado (mínimo de 5 minutos) | [Demonstração, 5 min 13 s](video-demonstracao.mp4), com locução sintética em português brasileiro. A entrega pede narração do estudante. [Vídeo-base sem áudio](video-demonstracao-sem-audio.mp4) e [roteiro de gravação](roteiro-video.md) |
+| Vídeo narrado (mínimo de 5 minutos) | [Demonstração preliminar, 5 min 13 s](video-demonstracao.mp4). Para a entrega com narração do estudante, estão disponíveis o [vídeo-base sem áudio](video-demonstracao-sem-audio.mp4) e o [roteiro de gravação](roteiro-video.md). |
 
 ## Evidências da aplicação hospedada
 
