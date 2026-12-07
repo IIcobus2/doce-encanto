@@ -17,6 +17,9 @@ MSG_PEDIDO_CRIADO = "Pedido nº {} recebido!"
 @bp.route("/finalizar", methods=["GET", "POST"])
 @login_required
 def finalizar():
+    # Lida antes de itens(), que retira da sessão produtos excluídos: assim o
+    # serviço percebe a ausência e recusa o pedido em vez de confirmá-lo parcialmente.
+    confirmado = carrinho.quantidades()
     itens = carrinho.itens()
     if not itens:
         return redirect(url_for("carrinho.ver"), code=303)
@@ -25,7 +28,7 @@ def finalizar():
         try:
             pedido = pedido_service.finalizar(
                 current_user.id,
-                carrinho.quantidades(),
+                confirmado,
                 Modalidade(form.modalidade.data),
                 FormaPagamento(form.forma_pagamento.data),
                 form.endereco.data,

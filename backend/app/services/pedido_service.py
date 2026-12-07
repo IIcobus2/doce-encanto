@@ -18,6 +18,10 @@ MSG_ENDERECO_AUSENTE = "Informe o endereço de entrega."
 MSG_ENDERECO_CURTO = "O endereço deve ter pelo menos 10 caracteres."
 MSG_CARRINHO_VAZIO = "Seu carrinho está vazio."
 ESTOQUE_MAXIMO = 9999
+MSG_ESTOQUE_MAXIMO = (
+    "Não é possível cancelar: o estoque de {} passaria de 9999 unidades."
+    " Ajuste o estoque do produto e tente novamente."
+)
 
 
 def _travar_produtos(ids) -> dict[int, Produto]:
@@ -108,7 +112,9 @@ def alterar_status(pedido_id: int, novo_status: str) -> Pedido | None:
             produtos = _travar_produtos([item.produto_id for item in pedido.itens])
             for item in pedido.itens:
                 produto = produtos[item.produto_id]
-                produto.estoque = min(produto.estoque + item.quantidade, ESTOQUE_MAXIMO)
+                if produto.estoque + item.quantidade > ESTOQUE_MAXIMO:
+                    raise RegraNegocioError(MSG_ESTOQUE_MAXIMO.format(produto.nome))
+                produto.estoque += item.quantidade
         db.session.commit()
     except Exception:
         db.session.rollback()

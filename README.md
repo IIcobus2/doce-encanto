@@ -65,6 +65,11 @@ Os testes usam PostgreSQL real. Sem a variável `TEST_DATABASE_URL`, um servidor
 - **Conferência:** a rota `/saude` responde `200` quando a aplicação e o banco estão disponíveis.
 - **Atenção:** no plano gratuito, o Supabase pausa projetos sem uso por uma semana. Se a loja ficar fora do ar, reative o projeto no painel do Supabase.
 
+## Limitações conhecidas
+
+- Não há limite de tentativas de login.
+- Duas confirmações do mesmo pedido enviadas exatamente ao mesmo tempo podem gerar dois pedidos. O botão é desabilitado após o primeiro clique e recarregar a página não reenvia o pedido.
+
 ## Privacidade
 
 O material da disciplina e o modelo de entrega preenchido (com nome e RGM) não são versionados (`.gitignore`). Todos os dados de exemplo são fictícios.

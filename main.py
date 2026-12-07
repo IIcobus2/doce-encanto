@@ -7,4 +7,4 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "backend"))
 
 from app import create_app  # noqa: E402  (depende do caminho acima)
 
-app = create_app()
+app = create_app("production")

@@ -11,6 +11,10 @@ from app.models.produto import Produto
 from app.services.excecoes import RegraNegocioError
 
 MSG_CATEGORIA_REPETIDA = "Já existe uma categoria com este nome."
+MSG_ESTOQUE_ALTERADO = (
+    "O estoque deste produto mudou enquanto o formulário estava aberto (atual: {})."
+    " Revise os dados e salve novamente."
+)
 MSG_PRODUTO_VENDIDO = "Este produto já foi vendido; desative-o em vez de excluir."
 
 
@@ -73,11 +77,22 @@ def definir_situacao_categoria(categoria: Categoria, ativa: bool) -> None:
     db.session.commit()
 
 
-def salvar_produto(dados: dict, produto: Produto | None = None) -> Produto:
-    """Cria ou atualiza um produto com os dados já validados pelo formulário."""
+def salvar_produto(
+    dados: dict, produto: Produto | None = None, estoque_original: str | None = None
+) -> Produto:
+    """Cria ou atualiza um produto com os dados já validados pelo formulário.
+
+    Na edição, recusa a gravação se o estoque mudou desde a abertura do formulário
+    (uma venda nesse intervalo seria desfeita pelo valor antigo).
+    """
     if produto is None:
         produto = Produto()
         db.session.add(produto)
+    else:
+        db.session.refresh(produto, with_for_update=True)
+        if estoque_original is not None and str(produto.estoque) != estoque_original:
+            db.session.rollback()
+            raise RegraNegocioError(MSG_ESTOQUE_ALTERADO.format(produto.estoque))
     for campo, valor in dados.items():
         setattr(produto, campo, valor)
     db.session.commit()
