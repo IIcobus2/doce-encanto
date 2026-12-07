@@ -1,4 +1,4 @@
-"""Ponto de entrada da aplicação (Gunicorn e `flask --app backend/wsgi.py`)."""
+"""Ponto de entrada para execução local (`flask --app backend/wsgi.py`)."""
 
 from pathlib import Path
 
