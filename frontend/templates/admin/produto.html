@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "componentes/formulario.html" import campo, resumo_erros %}
+{% block titulo %}{{ 'Editar produto' if produto else 'Novo produto' }}{% endblock %}
+{% block conteudo %}
+  <div class="cartao-formulario">
+    <p><a href="{{ url_for('admin.produtos') }}">Voltar aos produtos</a></p>
+    <h1>{{ 'Editar produto' if produto else 'Novo produto' }}</h1>
+    {% if not form.categoria_id.choices %}
+      <p>Cadastre uma <a href="{{ url_for('admin.categorias') }}">categoria</a> antes de cadastrar produtos.</p>
+    {% endif %}
+    {{ resumo_erros(form) }}
+    <form method="post" novalidate>
+      {{ form.csrf_token }}
+      {{ campo(form.nome, maxlength=80) }}
+      {{ campo(form.categoria_id) }}
+      {{ campo(form.descricao, opcional=true, rows=3, maxlength=500) }}
+      {{ campo(form.preco, ajuda='Exemplo: 4,50', inputmode='decimal') }}
+      {{ campo(form.estoque, min=0, max=9999) }}
+      {{ campo(form.imagem_url, ajuda='Endereço iniciado por https:// ou /static/.', opcional=true, maxlength=500) }}
+      <div class="form-check mb-3">
+        {{ form.ativo(class_='form-check-input') }}
+        <label class="form-check-label" for="ativo">{{ form.ativo.label.text }}</label>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Salvar produto</button>
+    </form>
+  </div>
+{% endblock %}

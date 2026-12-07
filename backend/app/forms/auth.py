@@ -1,4 +1,4 @@
-"""Formulários de cadastro (TL05) e de entrada (TL04)."""
+"""Formulários de cadastro (T05) e de entrada (T04)."""
 
 import re
 
@@ -33,7 +33,7 @@ def _politica_senha(_form, campo) -> None:
 
 
 class CadastroForm(FlaskForm):
-    """Não há campo de perfil: valores `perfil` enviados são ignorados (RN018)."""
+    """Não há campo de perfil: valores `perfil` enviados são ignorados (RN10)."""
 
     nome = StringField(
         "Nome completo",

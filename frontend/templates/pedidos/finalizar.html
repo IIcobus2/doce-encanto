@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "componentes/formulario.html" import campo, resumo_erros %}
+{% block titulo %}Finalizar pedido{% endblock %}
+
+{% macro opcoes(field) %}
+  <fieldset class="mb-3" id="{{ field.id }}"{% if field.errors %} aria-describedby="{{ field.id }}-erro"{% endif %}>
+    <legend>{{ field.label.text }}</legend>
+    {% for opcao in field %}
+      <div class="form-check">
+        {{ opcao(class_='form-check-input') }}
+        <label class="form-check-label" for="{{ opcao.id }}">{{ opcao.label.text }}{% if field.name == 'modalidade' and opcao.data == 'ENTREGA' %} ({{ taxa|moeda }}){% endif %}</label>
+      </div>
+    {% endfor %}
+    {% if field.errors %}
+      <div class="erro-campo" id="{{ field.id }}-erro"><span aria-hidden="true">✖</span> {{ field.errors[0] }}</div>
+    {% endif %}
+  </fieldset>
+{% endmacro %}
+
+{% block conteudo %}
+  <div class="cartao-formulario">
+    <h1>Finalizar pedido</h1>
+    {{ resumo_erros(form) }}
+
+    <h2 class="h5">Itens</h2>
+    <ul class="list-unstyled">
+      {% for item in itens %}
+        <li class="d-flex justify-content-between gap-3">
+          <span>{{ item.quantidade }}× {{ item.produto.nome }}</span>
+          <span class="text-nowrap">{{ item.subtotal()|moeda }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <p><a href="{{ url_for('carrinho.ver') }}">Alterar o carrinho</a></p>
+
+    <form method="post" action="{{ url_for('pedidos.finalizar') }}" novalidate>
+      {{ form.csrf_token }}
+      {{ opcoes(form.modalidade) }}
+      <div data-modalidade="ENTREGA">
+        {{ campo(form.endereco, ajuda='Obrigatório somente para entrega: rua, número e bairro.', autocomplete='street-address', maxlength=200) }}
+      </div>
+      <p data-modalidade="RETIRADA"><strong>Retirada na loja:</strong> {{ endereco_loja }}</p>
+      {{ opcoes(form.forma_pagamento) }}
+      <p class="form-text">O pagamento é simulado: nenhuma cobrança é feita e nenhum dado bancário é pedido.</p>
+      {{ campo(form.observacao, opcional=true, rows=3, maxlength=300) }}
+
+      <div data-modalidade="ENTREGA">
+        <dl class="resumo">
+          <dt>Subtotal</dt><dd>{{ subtotal|moeda }}</dd>
+          <dt>Taxa de entrega</dt><dd>{{ taxa|moeda }}</dd>
+          <dt class="total">Total com entrega</dt><dd class="total">{{ (subtotal + taxa)|moeda }}</dd>
+        </dl>
+      </div>
+      <div data-modalidade="RETIRADA">
+        <dl class="resumo">
+          <dt>Subtotal</dt><dd>{{ subtotal|moeda }}</dd>
+          <dt>Taxa na retirada</dt><dd>{{ 0|moeda }}</dd>
+          <dt class="total">Total na retirada</dt><dd class="total">{{ subtotal|moeda }}</dd>
+        </dl>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Confirmar pedido</button>
+    </form>
+  </div>
+{% endblock %}

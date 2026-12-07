@@ -1,5 +1,38 @@
 {% extends "base.html" %}
+{% from "componentes/loja.html" import foto %}
 {% block conteudo %}
-  <h1>Vitrine em construção</h1>
-  <p>Em breve você poderá escolher nossos doces artesanais por aqui.</p>
+  <h1>Nossos doces</h1>
+  <nav aria-label="Categorias">
+    <ul class="filtros">
+      <li>
+        <a class="btn {{ 'btn-primary' if categoria_id is none else 'btn-outline-primary' }}"
+           href="{{ url_for('vitrine.inicio') }}"{% if categoria_id is none %} aria-current="page"{% endif %}>Todos</a>
+      </li>
+      {% for categoria in categorias %}
+        <li>
+          <a class="btn {{ 'btn-primary' if categoria.id == categoria_id else 'btn-outline-primary' }}"
+             href="{{ url_for('vitrine.inicio', categoria=categoria.id) }}"{% if categoria.id == categoria_id %} aria-current="page"{% endif %}>{{ categoria.nome }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  {% if produtos %}
+    <ul class="grade">
+      {% for produto in produtos %}
+        <li class="cartao">
+          {{ foto(produto) }}
+          <h2><a href="{{ url_for('vitrine.produto', produto_id=produto.id) }}">{{ produto.nome }}</a></h2>
+          <p class="preco">{{ produto.preco|moeda }}</p>
+          {% if produto.esta_disponivel() %}
+            <a class="btn btn-primary mt-auto" href="{{ url_for('vitrine.produto', produto_id=produto.id) }}">Ver<span class="visually-hidden"> {{ produto.nome }}</span></a>
+          {% else %}
+            <p class="mt-auto mb-0"><span class="selo selo-neutro">Esgotado</span></p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Ainda não há doces disponíveis</p>
+  {% endif %}
 {% endblock %}

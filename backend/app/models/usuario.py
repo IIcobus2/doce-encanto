@@ -37,7 +37,7 @@ class Usuario(UserMixin, db.Model):
         return self.ativo
 
     def definir_senha(self, senha: str) -> None:
-        """Armazena somente o hash com sal da senha (RNF004)."""
+        """Armazena somente o hash com sal da senha (RNF03)."""
         self.senha_hash = generate_password_hash(senha)
 
     def verificar_senha(self, senha: str) -> bool:
@@ -49,6 +49,6 @@ class Usuario(UserMixin, db.Model):
 
 @login_manager.user_loader
 def carregar_usuario(usuario_id: str) -> Usuario | None:
-    """Recarrega o usuário da sessão; contas desativadas perdem o acesso (RN021)."""
+    """Recarrega o usuário da sessão; contas desativadas perdem o acesso."""
     usuario = db.session.get(Usuario, int(usuario_id))
     return usuario if usuario and usuario.ativo else None

@@ -17,9 +17,28 @@
     campo.insertAdjacentElement("afterend", botao);
   });
 
-  // Evita envio duplicado.
+  // Finalização: mostra o endereço, a retirada e o resumo da modalidade escolhida.
+  var modalidades = document.querySelectorAll('input[name="modalidade"]');
+  function mostrarModalidade() {
+    var marcada = document.querySelector('input[name="modalidade"]:checked');
+    document.querySelectorAll("[data-modalidade]").forEach(function (bloco) {
+      bloco.hidden = !marcada || bloco.dataset.modalidade !== marcada.value;
+    });
+  }
+  if (modalidades.length) {
+    modalidades.forEach(function (opcao) {
+      opcao.addEventListener("change", mostrarModalidade);
+    });
+    mostrarModalidade();
+  }
+
+  // Confirmação das ações irreversíveis e bloqueio do envio duplicado.
   document.querySelectorAll("form").forEach(function (formulario) {
-    formulario.addEventListener("submit", function () {
+    formulario.addEventListener("submit", function (evento) {
+      if (formulario.dataset.confirmar && !window.confirm(formulario.dataset.confirmar)) {
+        evento.preventDefault();
+        return;
+      }
       var botao = formulario.querySelector('button[type="submit"]');
       if (!botao) {
         return;

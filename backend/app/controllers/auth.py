@@ -1,4 +1,4 @@
-"""Cadastro, entrada e saída (HU05, HU06, HU07)."""
+"""Cadastro, entrada e saída (RF04, RF05)."""
 
 from urllib.parse import urlsplit
 
@@ -42,6 +42,7 @@ def _iniciar_sessao(usuario: Usuario) -> None:
 @bp.route("/cadastro", methods=["GET", "POST"])
 def cadastro():
     form = CadastroForm()
+    destino = caminho_interno(request.values.get("next"))
     if form.validate_on_submit():
         try:
             usuario = auth_service.cadastrar_cliente(
@@ -54,9 +55,9 @@ def cadastro():
         else:
             _iniciar_sessao(usuario)
             flash(MSG_CONTA_CRIADA, "sucesso")
-            return redirect(url_for("vitrine.inicio"), code=303)
+            return redirect(destino or url_for("vitrine.inicio"), code=303)
     status = 422 if request.method == "POST" else 200
-    return render_template("auth/cadastro.html", form=form), status
+    return render_template("auth/cadastro.html", form=form, destino=destino), status
 
 
 @bp.route("/entrar", methods=["GET", "POST"])

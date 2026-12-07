@@ -1,4 +1,4 @@
-"""HU05 — Criar conta."""
+"""RF04 — Criar conta."""
 
 import pytest
 from sqlalchemy import select
@@ -23,7 +23,7 @@ def usuarios(app) -> list[Usuario]:
 
 
 def test_cadastro_valido(app, cliente, enviar):
-    """CT009 — cria CLIENTE, autentica e guarda apenas o hash."""
+    """CT06 — cria CLIENTE, autentica e guarda apenas o hash."""
     resposta = enviar("/cadastro", DADOS)
     assert resposta.status_code == 303
     pagina = cliente.get(resposta.location).get_data(as_text=True)
@@ -39,7 +39,7 @@ def test_cadastro_valido(app, cliente, enviar):
 
 @pytest.mark.parametrize("email", ["maria@exemplo.com", "  Maria@Exemplo.com "])
 def test_email_ja_cadastrado(app, enviar, criar_usuario, email):
-    """CT010 — e-mail repetido, inclusive com outra caixa (RN013)."""
+    """CT07 — e-mail repetido, inclusive com outra caixa (RN09)."""
     criar_usuario(email="maria@exemplo.com")
     resposta = enviar("/cadastro", {**DADOS, "email": email})
     assert resposta.status_code == 422
@@ -51,7 +51,7 @@ def test_email_ja_cadastrado(app, enviar, criar_usuario, email):
 
 @pytest.mark.parametrize("senha", ["abc1234", "abcdefgh"])
 def test_senha_fora_da_politica(app, enviar, senha):
-    """CT011 — a regra da senha é exibida junto ao campo (HU05 CA#3)."""
+    """CT07 — a regra da senha é exibida junto ao campo (RN09)."""
     resposta = enviar("/cadastro", {**DADOS, "senha": senha, "confirmacao": senha})
     assert resposta.status_code == 422
     html = resposta.get_data(as_text=True)
@@ -61,7 +61,7 @@ def test_senha_fora_da_politica(app, enviar, senha):
 
 
 def test_confirmacao_diferente_preserva_dados(app, enviar):
-    """CT012 — mensagem, campos preservados e senhas vazias."""
+    """CT07 — mensagem, campos preservados e senhas vazias."""
     resposta = enviar("/cadastro", {**DADOS, "confirmacao": "outra1234"})
     assert resposta.status_code == 422
     html = resposta.get_data(as_text=True)
@@ -76,7 +76,7 @@ def test_confirmacao_diferente_preserva_dados(app, enviar):
 
 
 def test_perfil_forjado_e_ignorado(app, cliente, enviar):
-    """CT013 — `perfil=ADMIN` no POST resulta em conta CLIENTE (RN018)."""
+    """CT06 — `perfil=ADMIN` no POST resulta em conta CLIENTE (RN10)."""
     assert enviar("/cadastro", {**DADOS, "perfil": "ADMIN"}).status_code == 303
     assert usuarios(app)[0].perfil == Perfil.CLIENTE
     assert cliente.get("/admin").status_code == 403
@@ -93,7 +93,7 @@ def test_perfil_forjado_e_ignorado(app, cliente, enviar):
     ],
 )
 def test_campos_invalidos(app, enviar, campo, valor):
-    """CT012 — validação no servidor dos demais campos, inclusive o aceite (RF005)."""
+    """CT07 — validação no servidor dos demais campos, inclusive o aceite."""
     resposta = enviar("/cadastro", {**DADOS, campo: valor})
     assert resposta.status_code == 422
     assert f'id="{campo}-erro"' in resposta.get_data(as_text=True)
@@ -101,6 +101,17 @@ def test_campos_invalidos(app, enviar, campo, valor):
 
 
 def test_telefone_e_opcional(app, enviar):
-    """CT009 — cadastro sem telefone grava NULL."""
+    """CT06 — cadastro sem telefone grava NULL."""
     assert enviar("/cadastro", {**DADOS, "telefone": ""}).status_code == 303
     assert usuarios(app)[0].telefone is None
+
+
+@pytest.mark.parametrize(
+    ("destino", "esperado"),
+    [("/pedidos/finalizar", "/pedidos/finalizar"), ("https://externo.exemplo", "/")],
+)
+def test_cadastro_volta_ao_destino_interno(enviar, destino, esperado):
+    """CT12 — quem cria conta durante a compra volta à finalização; destino externo é ignorado."""
+    resposta = enviar("/cadastro", {**DADOS, "next": destino})
+    assert resposta.status_code == 303
+    assert resposta.location == esperado

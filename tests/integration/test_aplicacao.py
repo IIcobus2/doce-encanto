@@ -9,9 +9,11 @@ from app import create_app
 from app.extensions import db
 
 
-@pytest.mark.parametrize("url", ["/", "/cadastro", "/entrar", "/privacidade", "/saude"])
+@pytest.mark.parametrize(
+    "url", ["/", "/carrinho", "/cadastro", "/entrar", "/privacidade", "/saude"]
+)
 def test_paginas_publicas_e_cabecalhos(cliente, url):
-    """CT017 — respostas com cabeçalhos de segurança (docs/06 §8)."""
+    """RNF03 — respostas com cabeçalhos de segurança."""
     resposta = cliente.get(url)
     assert resposta.status_code == 200
     assert resposta.headers["X-Content-Type-Options"] == "nosniff"
@@ -21,14 +23,14 @@ def test_paginas_publicas_e_cabecalhos(cliente, url):
 
 
 def test_cookie_de_sessao(cliente):
-    """CT017 — cookie HttpOnly e SameSite=Lax (RNF005)."""
+    """RNF03 — cookie HttpOnly e SameSite=Lax."""
     cookie = cliente.get("/entrar").headers["Set-Cookie"]
     assert "HttpOnly" in cookie
     assert "SameSite=Lax" in cookie
 
 
 def test_paginas_404_e_405(cliente):
-    """CT050 — páginas amigáveis para endereço ou método inválido (RNF012)."""
+    """RNF04 — páginas amigáveis para endereço ou método inválido."""
     inexistente = cliente.get("/nao-existe")
     assert inexistente.status_code == 404
     assert "Página não encontrada." in inexistente.get_data(as_text=True)
@@ -38,7 +40,7 @@ def test_paginas_404_e_405(cliente):
 
 
 def test_erro_inesperado_sem_dados_pessoais(app, cliente, caplog):
-    """CT050 — página 500 com código e log sem a mensagem da exceção (RNF011, RNF012)."""
+    """RNF04 — página 500 com código e log sem a mensagem da exceção."""
 
     # Montado em tempo de execução para não aparecer no código-fonte exibido pela pilha.
     dado_pessoal = "@".join(["pessoa", "exemplo.com"])
@@ -52,7 +54,7 @@ def test_erro_inesperado_sem_dados_pessoais(app, cliente, caplog):
         resposta = cliente.get("/falha")
     assert resposta.status_code == 500
     html = resposta.get_data(as_text=True)
-    assert "Algo deu errado do nosso lado." in html
+    assert "Algo deu errado. Tente novamente em instantes." in html
     assert dado_pessoal not in html
     codigo = html.split("(Código: ")[1].split(")")[0]
     assert codigo in caplog.text
@@ -61,7 +63,7 @@ def test_erro_inesperado_sem_dados_pessoais(app, cliente, caplog):
 
 
 def test_saude_sem_banco(app, cliente, monkeypatch):
-    """CT050 — /saude responde 503 quando o banco falha."""
+    """RNF07 — /saude responde 503 quando o banco falha."""
 
     def falhar(*_args, **_kwargs):
         raise OperationalError("SELECT 1", {}, Exception("fora do ar"))
@@ -72,14 +74,14 @@ def test_saude_sem_banco(app, cliente, monkeypatch):
 
 
 def test_producao_exige_secret_key(monkeypatch):
-    """RNF013 — produção não inicia sem SECRET_KEY."""
+    """RNF03 — produção não inicia sem SECRET_KEY."""
     monkeypatch.delenv("SECRET_KEY", raising=False)
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
         create_app("production")
 
 
 def test_producao_usa_cookie_seguro(monkeypatch):
-    """RNF005 — cookie Secure em produção."""
+    """RNF07 — cookie Secure (HTTPS) em produção."""
     monkeypatch.setenv("SECRET_KEY", "chave-somente-de-teste")
     monkeypatch.setenv("DATABASE_URL", "postgresql://u@localhost/db")
     app = create_app("production")

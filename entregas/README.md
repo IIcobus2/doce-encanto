@@ -1,14 +1,7 @@
 # Entregas por Desafio
 
-Estrutura exigida pela Situação-Problema 3 ("criar estruturas de diretório no GIT para todas as situações de desafio"). Cada pasta concentra os artefatos **de entrega** do desafio. A documentação técnica permanente fica em [`docs/`](../docs/) e em [`diagrams/`](../diagrams/).
-
-| Pasta | Desafio | Conteúdo previsto | Estado |
-|---|---|---|---|
-| `desafio-01/` | Documentação | Índice dos artefatos do D1 e versão consolidada (PDF opcional) | Documentação concluída em `docs/` |
-| `desafio-02/` | Codificação | Manual do usuário, links (repositório, aplicação, vídeo ≥ 5 min) e relatório de testes | Pendente |
-| `desafio-03/avaliacoes/` | Qualidade | 5 formulários preenchidos + `avaliacoes.pdf` | Modelo pronto |
-| `desafio-03/evidencias/` | Qualidade | Capturas, vídeos curtos e relatórios | Modelo pronto |
-| `desafio-03/correcoes/` | Qualidade | Registro de bugs e de correções/melhorias | Modelos prontos |
-| `desafio-03/laudo-de-qualidade/` | Qualidade | Laudo final | Modelo pronto |
-
-> **Privacidade:** o modelo oficial preenchido (`PIT_atividade`, com nome e RGM) e dados pessoais dos avaliadores **não** devem ser publicados sem autorização. Ver o [.gitignore](../.gitignore).
+| Pasta | Desafio | Conteúdo |
+|---|---|---|
+| `desafio-01/` | Documentação | A documentação fica em [`docs/`](../docs/), [`diagrams/`](../diagrams/) e [`database/`](../database/) |
+| `desafio-02/` | Codificação | Links da aplicação e do vídeo (mínimo de 5 minutos); o manual está em [`docs/06-manual-do-usuario.md`](../docs/06-manual-do-usuario.md) |
+| `desafio-03/` | Qualidade | [Formulário de avaliação](desafio-03/formulario-de-avaliacao.md), avaliações preenchidas, PDF com as 5 avaliações, evidências, [laudo de qualidade](desafio-03/laudo-de-qualidade.md) e link do vídeo de melhorias (máximo de 5 minutos) |

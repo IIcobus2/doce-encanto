@@ -1,0 +1,31 @@
+{# Componentes comuns da loja e da administração. #}
+
+{% macro selo_status(status) %}<span class="selo selo-{{ status.value|lower }}">{{ status.rotulo }}</span>{% endmacro %}
+
+{% macro foto(produto) %}
+  <img class="foto" src="{{ produto.imagem_url or url_for('static', filename='img/sem-imagem.svg') }}"
+       alt="{{ produto.nome if produto.imagem_url else '' }}" width="400" height="300" loading="lazy">
+{% endmacro %}
+
+{% macro dados_pedido(pedido, endereco_loja) %}
+  <ul class="list-unstyled">
+    {% for item in pedido.itens %}
+      <li class="d-flex justify-content-between gap-3 border-bottom py-2">
+        <span>{{ item.quantidade }}× {{ item.produto.nome }} ({{ item.preco_unitario|moeda }})</span>
+        <span class="text-nowrap">{{ item.subtotal()|moeda }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <dl class="resumo">
+    <dt>Subtotal</dt><dd>{{ pedido.subtotal()|moeda }}</dd>
+    <dt>Taxa de entrega</dt><dd>{{ pedido.taxa_entrega|moeda }}</dd>
+    <dt class="total">Total</dt><dd class="total">{{ pedido.total()|moeda }}</dd>
+  </dl>
+  {% if pedido.modalidade.value == 'ENTREGA' %}
+    <p class="mb-1"><strong>Entrega:</strong> {{ pedido.endereco_entrega }}</p>
+  {% else %}
+    <p class="mb-1"><strong>Retirada na loja:</strong> {{ endereco_loja }}</p>
+  {% endif %}
+  <p class="mb-1"><strong>Pagamento:</strong> {{ pedido.forma_pagamento.rotulo }}</p>
+  {% if pedido.observacao %}<p class="mb-1"><strong>Observação:</strong> {{ pedido.observacao }}</p>{% endif %}
+{% endmacro %}

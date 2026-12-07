@@ -1,4 +1,4 @@
-"""Cadastro e autenticação (RF005, RF006; RN013, RN014, RN018, RN021)."""
+"""Cadastro e autenticação (RF04, RF05; RN09, RN10)."""
 
 import secrets
 
@@ -20,27 +20,27 @@ _HASH_FICTICIO = generate_password_hash(secrets.token_hex(16))
 
 
 def normalizar_email(email: str) -> str:
-    """Remove espaços e converte para minúsculas (RN013)."""
+    """Remove espaços e converte para minúsculas (RN09)."""
     return email.strip().lower()
 
 
 def senha_valida(senha: str) -> bool:
-    """Mínimo de 8 caracteres, com pelo menos uma letra e um número (RN014)."""
+    """Mínimo de 8 caracteres, com pelo menos uma letra e um número (RN09)."""
     return len(senha) >= 8 and any(c.isalpha() for c in senha) and any(c.isdecimal() for c in senha)
 
 
 def cadastrar_cliente(nome: str, email: str, senha: str, telefone: str | None = None) -> Usuario:
-    """Cadastro público: o perfil é sempre CLIENTE (RN018)."""
+    """Cadastro público: o perfil é sempre CLIENTE (RN10)."""
     return _criar_usuario(nome, email, senha, telefone, Perfil.CLIENTE)
 
 
 def criar_administrador(nome: str, email: str, senha: str) -> Usuario:
-    """Uso exclusivo do comando `flask criar-admin` (RN018)."""
+    """Uso exclusivo do comando `flask criar-admin` (RN10)."""
     return _criar_usuario(nome, email, senha, None, Perfil.ADMIN)
 
 
 def autenticar(email: str, senha: str) -> Usuario | None:
-    """Retorna o usuário ou None, sem revelar o motivo da falha (RN021)."""
+    """Retorna o usuário ou None, sem revelar o motivo da falha."""
     usuario = _buscar_por_email(normalizar_email(email))
     if usuario is None:
         check_password_hash(_HASH_FICTICIO, senha)

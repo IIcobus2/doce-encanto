@@ -15,13 +15,7 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
-      - key: VALOR_MINIMO_PEDIDO
-        value: "20.00"
       - key: TAXA_ENTREGA
         value: "8.00"
-      - key: CIDADE_ENTREGA
-        value: Cidade Exemplo
-      - key: UF_ENTREGA
-        value: SP
       - key: ENDERECO_LOJA
         value: Rua Fictícia, 100

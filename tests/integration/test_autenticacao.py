@@ -1,4 +1,4 @@
-"""HU06, HU07 e HU21 — entrada, saída e controle de acesso."""
+"""RF05 e RF12 — entrada, saída e controle de acesso."""
 
 import pytest
 from conftest import SENHA
@@ -11,7 +11,7 @@ def entrar(enviar, email="cliente@exemplo.com", senha=SENHA, **extra):
 
 
 def test_cliente_volta_ao_destino_interno(cliente, enviar, criar_usuario):
-    """CT014 — login de cliente segue o `next` interno e mostra o nome no menu."""
+    """CT08 — login de cliente segue o `next` interno e mostra o nome no menu."""
     criar_usuario()
     formulario = cliente.get("/entrar?next=/privacidade").get_data(as_text=True)
     assert 'name="next" value="/privacidade"' in formulario
@@ -24,23 +24,23 @@ def test_cliente_volta_ao_destino_interno(cliente, enviar, criar_usuario):
 
 @pytest.mark.parametrize("destino", ["https://malicioso", "//malicioso", ""])
 def test_next_externo_e_ignorado(enviar, criar_usuario, destino):
-    """CT014 — `next` externo é descartado."""
+    """CT08 — `next` externo é descartado."""
     criar_usuario()
     assert entrar(enviar, next=destino).location == "/"
 
 
 def test_admin_vai_para_o_painel(cliente, enviar, criar_usuario):
-    """CT014 — login de administrador vai para /admin."""
+    """CT08 — login de administrador vai para /admin."""
     criar_usuario(email="admin@exemplo.com", admin=True, nome="Admin Teste")
     resposta = entrar(enviar, email="admin@exemplo.com", next="/privacidade")
     assert resposta.location == "/admin"
     painel = cliente.get("/admin")
     assert painel.status_code == 200
-    assert "Painel administrativo" in painel.get_data(as_text=True)
+    assert "Pedidos da loja" in painel.get_data(as_text=True)
 
 
 def test_login_preserva_o_carrinho_e_descarta_o_resto(cliente, enviar, criar_usuario):
-    """CT014 — a sessão é renovada no login, mantendo o carrinho (SD03)."""
+    """CT12 — a sessão é renovada no login, mantendo o carrinho (RN03)."""
     criar_usuario()
     with cliente.session_transaction() as sessao:
         sessao["carrinho"] = {"1": 2}
@@ -61,7 +61,7 @@ def test_login_preserva_o_carrinho_e_descarta_o_resto(cliente, enviar, criar_usu
     ids=["senha-errada", "email-inexistente", "conta-inativa"],
 )
 def test_mensagem_generica(cliente, enviar, criar_usuario, email, senha, ativo):
-    """CT015 — a mesma mensagem para qualquer falha de login (RN021)."""
+    """CT08 — a mesma mensagem para qualquer falha de login."""
     criar_usuario(ativo=ativo)
     resposta = entrar(enviar, email=email, senha=senha)
     assert resposta.status_code == 200
@@ -72,7 +72,7 @@ def test_mensagem_generica(cliente, enviar, criar_usuario, email, senha, ativo):
 
 
 def test_conta_desativada_perde_a_sessao(app, cliente, enviar, criar_usuario):
-    """CT015 — desativar a conta encerra o acesso já autenticado (RN021)."""
+    """CT08 — desativar a conta encerra o acesso já autenticado."""
     from app.extensions import db
 
     criar_usuario()
@@ -84,7 +84,7 @@ def test_conta_desativada_perde_a_sessao(app, cliente, enviar, criar_usuario):
 
 
 def test_logout(cliente, enviar, criar_usuario):
-    """CT016 — sair encerra a sessão; rota protegida volta a exigir login."""
+    """CT09 — sair encerra a sessão; rota protegida volta a exigir login."""
     criar_usuario(email="admin@exemplo.com", admin=True)
     entrar(enviar, email="admin@exemplo.com")
     assert cliente.get("/admin").status_code == 200
@@ -99,9 +99,23 @@ def test_logout(cliente, enviar, criar_usuario):
     assert protegida.location == "/entrar?next=%2Fadmin"
 
 
-@pytest.mark.parametrize("url", ["/cadastro", "/entrar", "/sair"])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/cadastro",
+        "/entrar",
+        "/sair",
+        "/carrinho/adicionar/1",
+        "/carrinho/atualizar/1",
+        "/carrinho/remover/1",
+        "/pedidos/finalizar",
+        "/admin/categorias",
+        "/admin/produtos/novo",
+        "/admin/pedidos/1/status",
+    ],
+)
 def test_post_sem_token_csrf(cliente, url):
-    """CT017 — POST sem token CSRF responde 400 com a página TE04."""
+    """CT24 — POST sem token CSRF é recusado com "Sessão expirada"."""
     resposta = cliente.post(url, data={"email": "cliente@exemplo.com", "senha": SENHA})
     assert resposta.status_code == 400
     assert "Sua sessão expirou. Recarregue a página e tente novamente." in resposta.get_data(
@@ -109,18 +123,46 @@ def test_post_sem_token_csrf(cliente, url):
     )
 
 
-@pytest.mark.parametrize("url", ["/admin", "/admin/"])
+PAGINAS_ADMIN = [
+    "/admin",
+    "/admin/",
+    "/admin/pedidos/1",
+    "/admin/produtos",
+    "/admin/produtos/novo",
+    "/admin/produtos/1",
+    "/admin/categorias",
+    "/admin/categorias/1",
+]
+ACOES_ADMIN = [
+    "/admin/pedidos/1/status",
+    "/admin/produtos/1/situacao",
+    "/admin/produtos/1/excluir",
+    "/admin/categorias/1/situacao",
+]
+
+
+@pytest.mark.parametrize("url", ACOES_ADMIN)
+@pytest.mark.parametrize("perfil", ["visitante", "cliente"])
+def test_acoes_do_admin_sao_protegidas(cliente, enviar, autenticar, url, perfil):
+    """CT23 — nem visitante nem cliente executam ações administrativas."""
+    if perfil == "cliente":
+        autenticar()
+    assert enviar(url).status_code == (403 if perfil == "cliente" else 302)
+
+
+@pytest.mark.parametrize("url", PAGINAS_ADMIN)
 def test_visitante_no_admin_vai_ao_login(cliente, url):
-    """CT050 — visitante é redirecionado ao login (HU21 CA#1)."""
+    """CT23 — visitante é redirecionado ao login."""
     resposta = cliente.get(url)
     assert resposta.status_code == 302
     assert resposta.location.startswith("/entrar?next=")
 
 
-def test_cliente_no_admin_recebe_403(cliente, enviar, criar_usuario):
-    """CT050 — cliente autenticado vê "Acesso negado" (HU21 CA#2)."""
+@pytest.mark.parametrize("url", PAGINAS_ADMIN)
+def test_cliente_no_admin_recebe_403(cliente, enviar, criar_usuario, url):
+    """CT23 — cliente autenticado vê "Acesso negado"."""
     criar_usuario()
     entrar(enviar)
-    resposta = cliente.get("/admin")
+    resposta = cliente.get(url, follow_redirects=True)
     assert resposta.status_code == 403
     assert "Acesso negado. Esta área é restrita." in resposta.get_data(as_text=True)
