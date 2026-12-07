@@ -102,5 +102,5 @@ Quando o comportamento mudar (nova regra, correção ou feedback):
 ## 13. Estado atual do projeto (2026-12-07)
 
 - **D1:** documentação completa em `docs/` e `diagrams/`; `schema.sql` validado no PostgreSQL 16.2 (CT060 aprovado). Pendências do estudante: feedback de colegas, consulta ao tutor (R01), criação do repositório GitHub e confirmação dos prazos do AVA.
-- **D2:** não iniciado. `frontend/` e `backend/` vazios. Próximo passo após aprovação: sprint S1 (T02–T06 + HU05, HU06, HU07, HU21).
+- **D2:** sprint S1 implementada e testada localmente (HU05, HU06, HU07, HU21; T02–T04; T06 parcial). Pendências: primeira execução da integração contínua, implantação no Render + Neon (T05) e verificação visual e de acessibilidade no navegador. Próximo passo: sprint S2.
 - **D3:** modelos prontos em `entregas/desafio-03/`; nenhuma avaliação realizada.

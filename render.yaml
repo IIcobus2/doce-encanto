@@ -1,0 +1,27 @@
+# Blueprint do Render (plano gratuito). O banco é um projeto no Neon, informado em DATABASE_URL.
+services:
+  - type: web
+    name: doce-encanto
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend wsgi:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: APP_CONFIG
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: VALOR_MINIMO_PEDIDO
+        value: "20.00"
+      - key: TAXA_ENTREGA
+        value: "8.00"
+      - key: CIDADE_ENTREGA
+        value: Cidade Exemplo
+      - key: UF_ENTREGA
+        value: SP
+      - key: ENDERECO_LOJA
+        value: Rua Fictícia, 100

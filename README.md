@@ -10,7 +10,7 @@ Aplicação web responsiva, pensada primeiro para celular, em que clientes de um
 | Desafio | Situação |
 |---|---|
 | **D1 — Documentação** | ✅ Documentação, UML, modelagem de dados (script SQL validado em PostgreSQL) e plano de testes concluídos. Pendentes: feedback de colegas, publicação no GitHub e consulta ao tutor ([checklist](docs/14-checklist-de-entrega.md)). |
-| **D2 — Codificação** | ⏳ Não iniciado; aguarda aprovação para implementar. |
+| **D2 — Codificação** | 🟡 Em andamento: sprint S1 (fundação e autenticação) implementada e testada localmente; implantação pendente. |
 | **D3 — Qualidade** | ⏳ Modelos de avaliação, bugs, evidências, correções e laudo prontos. |
 
 Detalhes em [ROADMAP.md](ROADMAP.md) e na [matriz de conformidade](docs/00-exigencias-academicas.md).
@@ -32,7 +32,7 @@ Monólito **MVC** com renderização no servidor ([docs/06-arquitetura.md](docs/
 | Controller | Flask 3 (Blueprints) (em `backend/app/controllers`) |
 | Model | SQLAlchemy 2 + serviços de domínio (em `backend/app/models` e `services`) |
 | Banco | PostgreSQL 16+ ([schema](database/schema.sql)) |
-| Testes | pytest, pytest-cov |
+| Testes | pytest, pytest-cov, ruff; PostgreSQL descartável |
 | Hospedagem planejada | Render (aplicação) + Neon (banco), planos gratuitos |
 
 ## Estrutura do repositório
@@ -44,9 +44,10 @@ Monólito **MVC** com renderização no servidor ([docs/06-arquitetura.md](docs/
 ├── diagrams/                  # UML e DER (Mermaid / PlantUML + SVG)
 ├── database/                  # schema.sql (oficial) e seed.sql (dados fictícios)
 ├── prototypes/                # protótipos de interface
-├── frontend/                  # View: templates e estáticos (D2)
-├── backend/                   # Model + Controller: aplicação Flask (D2)
-├── tests/                     # testes automatizados (database/ já disponível)
+├── frontend/                  # View: templates e estáticos
+├── backend/                   # Model + Controller: aplicação Flask
+├── tests/                     # testes automatizados (unit/, integration/, database/)
+├── pyproject.toml · render.yaml · .github/workflows/ci.yml
 └── entregas/                  # artefatos por desafio (D1, D2, D3)
 ```
 
@@ -85,9 +86,54 @@ No Windows, se aparecerem erros de codificação, defina antes `PGCLIENTENCODING
 
 ## Execução da aplicação
 
-> Será documentada no Desafio 2: ambiente virtual Python 3.12, `pip install -r backend/requirements.txt`, variáveis de `.env.example`, `flask --app backend/wsgi run` e `pytest`.
+Disponível até aqui (sprint S1): cadastro, entrada, saída, proteção da área administrativa, aviso de privacidade e páginas de erro. A vitrine e o painel são provisórios.
 
-**Variáveis de ambiente previstas:** `SECRET_KEY`, `DATABASE_URL`, `VALOR_MINIMO_PEDIDO`, `TAXA_ENTREGA`, `CIDADE_ENTREGA`, `UF_ENTREGA`, `ENDERECO_LOJA` ([docs/06](docs/06-arquitetura.md) §9). Nunca versione valores reais.
+Requisitos: Python 3.12 e um banco PostgreSQL 16+ **vazio**.
+
+```powershell
+# Windows (PowerShell), na raiz do repositório
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r backend/requirements-dev.txt
+Copy-Item backend/.env.example backend/.env     # preencha SECRET_KEY e DATABASE_URL
+
+flask --app backend/wsgi.py init-db             # cria o esquema (database/schema.sql)
+flask --app backend/wsgi.py seed                # catálogo fictício (database/seed.sql)
+flask --app backend/wsgi.py criar-admin         # pede nome, e-mail e senha
+flask --app backend/wsgi.py run --debug         # http://127.0.0.1:5000
+```
+
+No Linux ou macOS, use `python3.12 -m venv .venv`, `source .venv/bin/activate` e `cp`.
+
+**Variáveis de ambiente** ([docs/06](docs/06-arquitetura.md) §9; modelo em [`backend/.env.example`](backend/.env.example)): `APP_CONFIG` (`development`, `testing` ou `production`), `SECRET_KEY`, `DATABASE_URL`, `VALOR_MINIMO_PEDIDO`, `TAXA_ENTREGA`, `CIDADE_ENTREGA`, `UF_ENTREGA`, `ENDERECO_LOJA`. Nunca versione valores reais.
+
+## Testes
+
+```bash
+ruff check .
+ruff format --check .
+pytest
+```
+
+Os testes usam PostgreSQL real, nunca SQLite. Sem a variável `TEST_DATABASE_URL`, um servidor temporário é iniciado pelo pacote `pgserver`; com ela, o servidor indicado é usado (o usuário precisa de permissão para criar bancos). Em ambos os casos os testes criam bancos próprios e os removem ao final. As mesmas verificações estão configuradas no GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)).
+
+## Implantação
+
+Preparada em [`render.yaml`](render.yaml); **ainda não executada**. Confira os limites dos planos gratuitos antes e não ative planos pagos ([ADR-006](docs/decisoes-arquiteturais/ADR-006-hospedagem-gratuita.md)).
+
+1. **Neon:** crie uma conta e um projeto PostgreSQL no plano gratuito; copie a *connection string* (com `sslmode=require`).
+2. **Banco:** na sua máquina, com o ambiente virtual ativo, aponte `DATABASE_URL` para o Neon e execute uma única vez:
+   ```powershell
+   $env:DATABASE_URL = "<connection string do Neon>"
+   flask --app backend/wsgi.py init-db
+   flask --app backend/wsgi.py seed
+   flask --app backend/wsgi.py criar-admin
+   Remove-Item Env:DATABASE_URL
+   ```
+3. **Render:** crie uma conta, conecte o GitHub e escolha *New → Blueprint* apontando para este repositório (o `render.yaml` precisa estar na branch escolhida). Informe `DATABASE_URL` quando solicitado; `SECRET_KEY` é gerada pelo Render.
+4. **Conferência:** acesse `https://<seu-serviço>.onrender.com/saude`; a resposta `200` indica aplicação e banco disponíveis (`503`: banco inacessível).
+
+O `render.yaml` não define verificação de saúde periódica, para não manter o banco gratuito sempre ativo.
 
 ## Solução de problemas
 
@@ -95,6 +141,7 @@ No Windows, se aparecerem erros de codificação, defina antes `PGCLIENTENCODING
 |---|---|---|
 | `invalid byte sequence for encoding "UTF8"` ao rodar os scripts | Codificação do cliente `psql` no Windows | `set PGCLIENTENCODING=UTF8` (cmd) ou `$env:PGCLIENTENCODING="UTF8"` (PowerShell) |
 | `relation ... already exists` | Script executado em um banco que já tem o esquema | Use um banco vazio ou recrie-o |
+| `Either 'SQLALCHEMY_DATABASE_URI' or 'SQLALCHEMY_BINDS' must be set` | `DATABASE_URL` não definida | Preencha `backend/.env` ou defina a variável |
 | Primeiro acesso à aplicação hospedada demora | Hibernação do plano gratuito | Aguarde até 1 minuto e recarregue |
 
 ## Privacidade e direitos autorais

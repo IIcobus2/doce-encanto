@@ -12,9 +12,9 @@ Fontes: RF/RNF em [03](03-requisitos.md); RN em [04](04-regras-de-negocio.md); H
 | RF002 | M | RN001 | HU02 | UC01 | TL01 | categoria, produto | CT005 | Especificado |
 | RF003 | S | RN001 | HU03 | UC01 | TL01 | produto, `fn_normalizar_busca` | CT006, CT007, CT053 | Especificado |
 | RF004 | M | RN001, RN002 | HU04 | UC02 | TL02 | produto | CT008 | Especificado |
-| RF005 | M | RN013, RN014, RN018 | HU05 | UC04 | TL05 | usuario | CT009, CT010, CT011, CT012, CT013 | Especificado |
-| RF006 | M | RN014, RN021 | HU06 | UC05 | TL04 | usuario | CT014, CT015 | Especificado |
-| RF007 | M | — | HU07 | UC05 | (menu) | — | CT016 | Especificado |
+| RF005 | M | RN013, RN014, RN018 | HU05 | UC04 | TL05 | usuario | CT009, CT010, CT011, CT012, CT013 | Testado |
+| RF006 | M | RN014, RN021 | HU06 | UC05 | TL04 | usuario | CT014, CT015 | Testado |
+| RF007 | M | — | HU07 | UC05 | (menu) | — | CT016 | Testado |
 | RF008 | M | RN001, RN002, RN006 | HU08, HU09 | UC03 | TL01, TL02, TL03 | (sessão), produto | CT018, CT019, CT020, CT021, CT022 | Especificado |
 | RF009 | M | RN015, RN017 | HU10 | UC06 | TL10 | endereco | CT023, CT024, CT025, CT026 | Especificado |
 | RF010 | M | RN002–RN009, RN012, RN015 | HU11 | UC07 | TL06, TL07 | pedido, item_pedido, produto, historico_status_pedido, vw_pedido_total | CT027–CT035, CT038 | Especificado |
@@ -27,7 +27,7 @@ Fontes: RF/RNF em [03](03-requisitos.md); RN em [04](04-regras-de-negocio.md); H
 | RF017 | M | RN009, RN010, RN012, RN020 | HU19 | UC15 | TA06 | pedido, pagamento, produto, historico_status_pedido | CT047, CT048 | Especificado |
 | RF018 | C | RN008 | HU20 | UC16 | TA01 | vw_pedido_total | CT049 | Especificado |
 | RF019 | C | RN014 | HU15 | UC11 | TL11 | usuario | CT061 | Especificado |
-| RF020 | M | RN006, RN017, RN018 | HU21 | UC05 | TE02 | usuario (perfil) | CT013, CT050 | Especificado |
+| RF020 | M | RN006, RN017, RN018 | HU21 | UC05 | TE02 | usuario (perfil) | CT013, CT050 | Testado |
 
 **Estados possíveis:** Especificado → Implementado → Testado (CTs aprovados) → Aceito (HU aceita) → Validado (avaliação de usuários).
 

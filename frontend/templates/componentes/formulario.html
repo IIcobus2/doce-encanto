@@ -1,0 +1,55 @@
+{# Componentes de formulário acessíveis (docs/09 §10). #}
+
+{% macro resumo_erros(form, erro_geral=none) %}
+  {% if form.errors or erro_geral %}
+    <div class="resumo-erros" role="alert" tabindex="-1" autofocus>
+      {% if erro_geral %}
+        <p class="mb-0"><span aria-hidden="true">✖</span> {{ erro_geral }}</p>
+      {% else %}
+        <p class="fw-semibold mb-1"><span aria-hidden="true">✖</span> Corrija os campos abaixo:</p>
+        <ul class="mb-0">
+          {% for campo in form if campo.errors %}
+            <li><a href="#{{ campo.id }}">{{ campo.label.text }}: {{ campo.errors[0] }}</a></li>
+          {% endfor %}
+          {% if form.errors.get('csrf_token') %}<li>{{ form.errors['csrf_token'][0] }}</li>{% endif %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro campo(field, ajuda=none, opcional=false) %}
+  {% set descricoes = [] %}
+  {% if ajuda %}{% set _ = descricoes.append(field.id ~ '-ajuda') %}{% endif %}
+  {% if field.errors %}{% set _ = descricoes.append(field.id ~ '-erro') %}{% endif %}
+  {% set atributos = {} %}
+  {% if descricoes %}{% set _ = atributos.update({'aria-describedby': descricoes|join(' ')}) %}{% endif %}
+  {% if field.errors %}{% set _ = atributos.update({'aria-invalid': 'true'}) %}{% endif %}
+
+  <div class="mb-3">
+    {% if field.type == 'BooleanField' %}
+      <div class="form-check">
+        {{ field(class_='form-check-input' ~ (' is-invalid' if field.errors else ''), **dict(atributos, **kwargs)) }}
+        <label class="form-check-label" for="{{ field.id }}">
+          {{ field.label.text }} <span aria-hidden="true">*</span> <span class="marcador">(obrigatório)</span>
+        </label>
+      </div>
+    {% else %}
+      <label class="form-label" for="{{ field.id }}">
+        {{ field.label.text }}
+        {% if opcional %}
+          <span class="marcador">(opcional)</span>
+        {% else %}
+          <span aria-hidden="true">*</span> <span class="marcador">(obrigatório)</span>
+        {% endif %}
+      </label>
+      {{ field(class_='form-control' ~ (' is-invalid' if field.errors else ''), **dict(atributos, **kwargs)) }}
+    {% endif %}
+    {% if ajuda %}<div class="form-text" id="{{ field.id }}-ajuda">{{ ajuda }}</div>{% endif %}
+    {% if field.errors %}
+      <div class="erro-campo" id="{{ field.id }}-erro">
+        {% for erro in field.errors %}<div><span aria-hidden="true">✖</span> {{ erro }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}

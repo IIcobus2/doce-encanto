@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Início{% endblock %} · Doce Encanto</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+  <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/interacoes.js') }}" defer></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="pular-conteudo visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="cabecalho">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+      <a class="marca" href="{{ url_for('vitrine.inicio') }}">Doce Encanto</a>
+      <nav aria-label="Principal">
+        <ul class="menu">
+          <li><a href="{{ url_for('vitrine.inicio') }}">Início</a></li>
+          {% block menu %}
+            {% if current_user.is_authenticated %}
+              {% if current_user.eh_admin() %}
+                <li><a href="{{ url_for('admin.painel') }}">Admin</a></li>
+              {% endif %}
+              <li><span>Olá, {{ current_user.nome }}</span></li>
+              <li>
+                <form method="post" action="{{ url_for('auth.sair') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="botao-menu">Sair</button>
+                </form>
+              </li>
+            {% else %}
+              <li><a href="{{ url_for('auth.entrar') }}">Entrar</a></li>
+              <li><a href="{{ url_for('auth.cadastro') }}">Criar conta</a></li>
+            {% endif %}
+          {% endblock %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container flex-grow-1 py-4" tabindex="-1">
+    <div aria-live="polite">
+      {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+        <div class="mensagem mensagem-{{ categoria }}"{% if categoria == 'erro' %} role="alert"{% endif %}>
+          <span aria-hidden="true">{{ {'sucesso': '✓', 'erro': '✖'}.get(categoria, 'ⓘ') }}</span>
+          {{ mensagem }}
+        </div>
+      {% endfor %}
+    </div>
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="container py-3">
+      <p class="mb-1">Doce Encanto — empresa fictícia, criada para fins acadêmicos.</p>
+      <a href="{{ url_for('vitrine.privacidade') }}">Aviso de privacidade</a>
+    </div>
+  </footer>
+</body>
+</html>
